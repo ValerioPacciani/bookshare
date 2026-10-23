@@ -1,50 +1,100 @@
 import { useEffect, useState } from "react";
 import axiosClient from "../api/axiosConfig";
 import Navbar from "../components/Navbar";
-import { Trash2, Check, PackageCheck, ChevronDown } from "lucide-react";
+import { Trash2, Check, PackageCheck, ChevronDown, X } from "lucide-react";
+import SenderModal from "../components/SenderModal";
 
 const Requests = () => {
+
+
+
   //gestione frontend
-  const [sendDropdownStatus,updateSendDropdownStatus] = useState(false);
-  const[sendDropArrow,rotateSendDropArrow] = useState(false)
-  
+  const [sendDropdownStatus, updateSendDropdownStatus] = useState(false);
+  const [sendDropArrow, rotateSendDropArrow] = useState(false);
+
+  const [arrivedDropdownStatus, updateArrivedDropdownStatus] = useState(false);
+  const [arrivedDropArrow, rotateArrivedDropArrow] = useState(false);
+
+  //GestioneModali 
+  const [senderModalOpen,setSenderModalOpen] = useState(false);
+
+
   const handleSendDropdown = () => {
     updateSendDropdownStatus((prev) => !prev);
     rotateSendDropArrow((prev) => !prev);
     //console.log(sendDropdownStatus)
-  }
+  };
+
+  const handleArrivedDropdown = () => {
+    updateArrivedDropdownStatus((prev) => !prev);
+    rotateArrivedDropArrow((prev) => !prev);
+    //console.log(sendDropdownStatus)
+  };
+
   
   //gestione dati
   const [sendRequests, setSendRequests] = useState([]);
   const [incomingRequests, setIncomingRequests] = useState([]);
   const [buttonclicked, setButtonClicked] = useState(false);
 
+  //Filtri sull array generale delle richieste, questo è per mostrare solo quelle giuste nelle varie sezioni
+  const [incomingAccepted,setIncomingAccepted] = useState([])
+  const [incomingRefused,setIncomingRefused] = useState([])
+  const [incomingPending,setIncomingPending] = useState([])
+
+  const [sendPending,setSendPending] = useState([])
+  const [sendRefused,setSendRefused] = useState([])
+  const [sendAccepted,setSendAccepted] = useState([])
+
+
+  //Funzioni Di cancellazione (solo frontend)
+
+  const  handleCancelRequest = (id) => {
+      //console.log(sendRefused)
+      //console.log(id)
+
+  const index = sendRefused.findIndex(loan => loan._id === id); //prendo l'id
+      if (index !== -1) //questo succede solo se FindIndex trova qualcosa (altrimenti ritorna -1)
+         { 
+          const updatedArr = sendRefused.filter(loan => loan._id !== id); //filtro, prendendo tutti i loan che hanno _id != id
+          setSendRefused(updatedArr)
+
+          const hiddenIds = JSON.parse(localStorage.getItem('hiddenLoansSended') || '[]'); //salvo le prefernze nel localStorage, cosi non le perdo al ricarico
+
+          hiddenIds.push(id); //pusho il nuovo id nella mia "blacklist"
+          localStorage.setItem('hiddenLoansSended', JSON.stringify(hiddenIds)); //lo creo
+         }
+
+      console.log(index)
+  }
+
+  const  handleCancelRequestIncoming = (id) => {
+      //console.log(sendRefused)
+      //console.log(id)
+
+  const index = incomingRefused.findIndex(loan => loan._id === id); //prendo l'id
+      if (index !== -1) //questo succede solo se FindIndex trova qualcosa (altrimenti ritorna -1)
+         { 
+          const updatedArr = incomingRefused.filter(loan => loan._id !== id); //filtro, prendendo tutti i loan che hanno _id != id
+          setIncomingRefused(updatedArr)
+
+          const hiddenIds = JSON.parse(localStorage.getItem('hiddenLoansIncoming') || '[]'); //salvo le prefernze nel localStorage, cosi non le perdo al ricarico
+
+          hiddenIds.push(id); //pusho il nuovo id nella mia "blacklist"
+          localStorage.setItem('hiddenLoansIncoming', JSON.stringify(hiddenIds)); //lo creo
+         }
+
+      console.log(index)
+  }
   
-
-  const incomingAccepted = incomingRequests.filter(
-    (loan) => loan.status === "accepted",
-  );
-  const incomingRefused = incomingRequests.filter(
-    (loan) => loan.status === "refused",
-  );
-  const incomingPending = incomingRequests.filter(
-    (loan) => loan.status === "pending",
-  );
-
-  const sendPending = sendRequests.filter((loan) => loan.status === "pending");
-  const sendRefused = sendRequests.filter((loan) => loan.status === "refused");
-  const sendAccepted = sendRequests.filter(
-    (loan) => (loan.status === "accepted" || loan.status === "returned")//todo aggiungere returned
-  );
-
 
   async function confirmLoan(requestId) {
     try {
       const resp = await axiosClient.put("/api/loans/confirm/" + requestId);
       setButtonClicked((prev) => !prev);
-      } catch (e) {
-        console.log(e.error)
-      }
+    } catch (e) {
+      console.log(e.error);
+    }
   }
 
   async function updateLoanRequest(requestId, statusTo) {
@@ -58,14 +108,32 @@ const Requests = () => {
     }
   }
 
-
-
   async function fetchreq() {
     const resps = await axiosClient.get("/api/loans/");
     const respi = await axiosClient.get("/api/loans/recevied");
 
-    setSendRequests(resps.data);
-    setIncomingRequests(respi.data);
+    const sendedHiddenIds = JSON.parse(localStorage.getItem("hiddenLoansSended") || "[]"); //prendo la bleclist delle id nascoste dal localstorage
+    const incomingHiddenIds = JSON.parse(localStorage.getItem("hiddenLoansIncoming") || "[]")
+    const sendRequests = resps.data
+    const incomingRequests= respi.data
+
+  setIncomingAccepted(incomingRequests.filter(
+    (loan) => loan.status === "accepted" || loan.status === "returned",
+  ))
+
+  setIncomingRefused(incomingRequests.filter(
+    (loan) => loan.status === "refused",
+  ).filter((loan) => !incomingHiddenIds.includes(loan._id)));
+
+  setIncomingPending(incomingRequests.filter(
+    (loan) => loan.status === "pending"
+  ))
+
+  setSendPending(sendRequests.filter((loan) => loan.status === "pending"));
+  setSendRefused(sendRequests.filter((loan) => loan.status === "refused").filter((loan) => !sendedHiddenIds.includes(loan._id))); //filtro anche nel caso non deve includere la bleclost
+  setSendAccepted(sendRequests.filter(
+    (loan) => loan.status === "accepted" || loan.status === "returned", //todo aggiungere returned
+  ));
   }
 
   useEffect(() => {
@@ -78,23 +146,42 @@ const Requests = () => {
   return (
     <div>
       <Navbar></Navbar>
-      <div className="border border-slate-500 rounded-md bg-slate-300 p-3 m-1">
-        <div>
-          {" "}
-          <h1>Inviate</h1>
-          <button onClick={handleSendDropdown}>
-          <ChevronDown className={` transition-transform duration-500 ease-in-out
-        ${sendDropArrow ? 'rotate-180' : 'rotate-0'}`}></ChevronDown>
+
+      <div>
+        <div className="flex flex-row gap-3 items-center justify-center">
+          <div className="flex-1 h-0.5 bg-linear-to-r from-transparent via-slate-300 to-slate-400 dark:via-slate-700 dark:to-slate-600"></div>
+
+          <button
+            className="group gap-3 flex flex-row items-center justify-center px-6 mx-6 py-3  mt-4"
+            onClick={handleSendDropdown}
+          >
+            <span className="text-3xl">REQUESTS SENT</span>
+
+            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-400 group-hover:bg-slate-200 transition-colors duration-200">
+              <ChevronDown
+                className={`w-5 h-5 text-slate-600 dark:text-slate-300 transition-transform duration-500 ease-in-out ${
+                  sendDropArrow ? "rotate-180" : "rotate-0"
+                }`}
+              />
+            </div>
           </button>
+          <div className="flex-1 h-0.5 bg-linear-to-l from-transparent via-slate-300 to-slate-400 dark:via-slate-700 dark:to-slate-600"></div>
         </div>
-       
-           <div className={`overflow-hidden transition-all duration-500 ease-in-out ${ 
-              sendDropdownStatus ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
-                }`}>
-        <div>
-          {sendPending.map((sendrequest) => (
+      </div>
+
+      <div
+        className={` border rounded-2xl overflow-hidden transition-all duration-500 ease-in-out ${
+          sendDropdownStatus ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        <div className="flex flex-col items-center justify-center gap-4">
+          <span className="mt-2 text-xl "> Pending </span>
+          {
+          
+          sendPending.length > 0 ? (
+          sendPending.map((sendrequest) => (
             <div
-              className="p-2 m-1 bg-slate-200 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
+              className="w-[95%] p-2 mx-3 bg-slate-200 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
               key={sendrequest._id}
             >
               <div>
@@ -119,16 +206,26 @@ const Requests = () => {
                 </button>
               </div>
             </div>
-          ))}
+          ))) : (
+            //messaggio di fallback se non ci sono elementi
+            <span>NO REQUESTS SENT YET</span>
+          )}
         </div>
 
-        <div>
-          Annullate/cancellate
-          {sendRefused.map((sendrefrequest) => (
+        <div className="flex flex-col items-center justify-center gap-4">
+          <span className="mt-2 text-xl ">Deleted</span>
+
+          {
+          sendRefused.length > 0 ? (
+          sendRefused.map((sendrefrequest) => (
             <div
-              className="p-2 m-1 bg-red-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
+              className=" relative w-[95%] p-2 m-1 bg-red-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
               key={sendrefrequest._id}
             >
+              <button onClick={() => handleCancelRequest(sendrefrequest._id) }
+              className="absolute right-[1%] top-[0.5%]">
+                <X className="w-5 h-5"></X>
+              </button>
               <div>
                 <p>To {sendrefrequest.ownerId.name} </p>
               </div>
@@ -145,14 +242,19 @@ const Requests = () => {
                 </p>
               </div>
             </div>
-          ))}
+          ))) : (
+           
+            <span>NO REQUEST DELETED YET</span>
+            
+          )}
         </div>
 
-        <div>
-          Accettate
-          {sendAccepted.map((sendaccrequest) => (
+        <div className="flex flex-col items-center justify-center gap-4">
+          <span className="mt-2 text-xl">Accepted</span>
+          {sendAccepted.length > 0 ? (
+          sendAccepted.map((sendaccrequest) => (
             <div
-              className="p-2 m-1 bg-green-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
+              className="w-[95%] p-2 m-1 bg-green-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
               key={sendaccrequest._id}
             >
               <div>
@@ -171,119 +273,189 @@ const Requests = () => {
                 </p>
               </div>
               <div>
-              {sendaccrequest.status === "returned" ? (
-                <p> this request was already completed</p>
-              ): (<button
-                onClick={() => confirmLoan(sendaccrequest._id)}
-                className="flex items-center  gap-1 bg-blue-400 border border-blue-900 rounded-md p-1 text-sm font-light text-blue-800"
-              >
-                <PackageCheck></PackageCheck>
-                Confirm
-              </button>
-            )}
+                {(() =>{ if (sendaccrequest.status === "returned")
+                { return <p>this request was already completed</p>}
+                 if (sendaccrequest.confirmedBySender && !sendaccrequest.confirmedByReciever) {
+                  return <p> You already confirmed the request, waiting for the reciever...</p>
+                 } return (
+                  <div>
+                  <button
+                    onClick={() => setSenderModalOpen(true)}
+                    className="flex items-center  gap-1 bg-blue-400 border border-blue-900 rounded-md p-1 text-sm font-light text-blue-800"
+                  >
+
+                    <PackageCheck></PackageCheck>
+                    Confirm
+                  </button>
+                  <SenderModal isOpen={senderModalOpen} onClose={() => setSenderModalOpen(false)} loanId={sendaccrequest._id}></SenderModal>
+                  </div>
+                 )}
+                )()}
+
+                
+              </div>
             </div>
-            </div>
-          ))}
+          ))) : (
+            <span>NO REQUESTS ACCEPTED YET</span>
+          )}
         </div>
       </div>
-     
-        
-      <div>
 
 
+      {/* RICHIESTE IN ARRIVO */}
 
-        In Arrivo
-        {incomingPending.map((increquest) => (
-          <div
-            className="p-2 m-1 bg-slate-200 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
-            key={increquest._id}
-          >
-            <div>
-              <p>From {increquest.senderId.name} </p>
-            </div>
-
-            <div className="col-span-2">
-              <p>Asking : "{increquest.bookId?.title}"</p>
-            </div>
-            <div className="flex flex-row gap-6">
-              <button
-                onClick={() => updateLoanRequest(increquest._id, "accepted")}
-                className="flex items-center pr-3 bg-green-400 border border-green-900 rounded-md p-1 text-sm text-green-800 font-light"
-              >
-                <Check></Check>
-                Accept
-              </button>
-              <button
-                onClick={() => updateLoanRequest(increquest._id, "refused")}
-                className="flex items-center pr-3 bg-red-400 border border-red-900 rounded-md p-1 text-sm font-light text-red-800"
-              >
-                {" "}
-                <Trash2></Trash2>Refuse
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div>
-        Rifiutate
-        {incomingRefused.map((refrequest) => (
-          <div
-            className="p-2 m-1 bg-red-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
-            key={refrequest._id}
-          >
-            <div>
-              <p>From {refrequest.senderId.name} </p>
-            </div>
-
-            <div>
-              <p>The book :"{refrequest.bookId.title}"</p>
-            </div>
-            <div>
-              <p>
-                Deleted :
-                {new Date(refrequest.updatedAt).toLocaleDateString("it-IT")}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
 
       <div>
-        Accettate
-        {incomingAccepted.map((accrequest) => (
-          <div
-            className="p-2 m-1 bg-green-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
-            key={accrequest._id}
-          >
-            <div>
-              <p>To {accrequest.senderId.name} </p>
-            </div>
+        <div>
+          <div className="flex flex-row gap-3 items-center justify-center">
+            <div className="flex-1 h-0.5 bg-linear-to-r from-transparent via-slate-300 to-slate-400 dark:via-slate-700 dark:to-slate-600"></div>
 
-            <div>
-              <p>The Book:"{accrequest.bookId.title}"</p>
-            </div>
-            <div>
-              <p>
-                Accepted:{" "}
-                {new Date(accrequest.updatedAt).toLocaleDateString("it-IT")}
-              </p>
-            </div>
-            <div>
-              {accrequest.status === "returned" ? (
-                <p> this request was already completed</p>
-              ): (<button
-                onClick={() => confirmLoan(accrequest._id)}
-                className="flex items-center  gap-1 bg-blue-400 border border-blue-900 rounded-md p-1 text-sm font-light text-blue-800"
-              >
-                <PackageCheck></PackageCheck>
-                Confirm
-              </button>
-            )}
+            <button
+              className="group gap-3 flex flex-row items-center justify-center px-6 mx-6 py-3  mt-4"
+              onClick={handleArrivedDropdown}
+            >
+              <span className="text-3xl">REQUESTS ARRIVED</span>
+
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-400 group-hover:bg-slate-200 transition-colors duration-200">
+                <ChevronDown
+                  className={`w-5 h-5 text-slate-600 dark:text-slate-300 transition-transform duration-500 ease-in-out ${
+                    arrivedDropArrow ? "rotate-180" : "rotate-0"
+                  }`}
+                />
               </div>
+            </button>
+            <div className="flex-1 h-0.5 bg-linear-to-l from-transparent via-slate-300 to-slate-400 dark:via-slate-700 dark:to-slate-600"></div>
           </div>
-        ))}
+        </div>
+
+        <div
+          className={` border rounded-2xl overflow-hidden transition-all duration-500 ease-in-out ${
+            arrivedDropdownStatus
+              ? "max-h-screen opacity-100"
+              : "max-h-0 opacity-0"
+          }`}
+        >
+        <div className="flex flex-col items-center justify-center gap-4">
+          <span className="mt-2 text-xl ">Incoming</span>
+          {
+          incomingPending.length > 0 ? (
+          incomingPending.map((increquest) => (
+            <div
+              className="p-2 m-1 bg-slate-200 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center w-[95%]"
+              key={increquest._id}
+            >
+              <div>
+                <p>From {increquest.senderId.name} </p>
+              </div>
+
+              <div className="col-span-2">
+                <p>Asking : "{increquest.bookId?.title}"</p>
+              </div>
+              <div className="flex flex-row gap-6">
+                <button
+                  onClick={() => updateLoanRequest(increquest._id, "accepted")}
+                  className="flex items-center pr-3 bg-green-400 border border-green-900 rounded-md p-1 text-sm text-green-800 font-light"
+                >
+                  <Check></Check>
+                  Accept
+                </button>
+                <button
+                  onClick={() => updateLoanRequest(increquest._id, "refused")}
+                  className="flex items-center pr-3 bg-red-400 border border-red-900 rounded-md p-1 text-sm font-light text-red-800"
+                >
+                  {" "}
+                  <Trash2></Trash2>Refuse
+                </button>
+              </div>
+            </div>
+            
+          ))) : (
+            <span>NO INCOMING REQUEST YET</span>
+          )}
+          </div>
+      
+        <div className="flex flex-col items-center justify-center gap-4">
+          <span className="mt-2 text-xl ">Refused</span>
+        
+          {
+          incomingRefused.length > 0 ? (
+          incomingRefused.map((refrequest) => (
+            <div
+              className="relative p-2 m-1 bg-red-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center w-[95%]"
+              key={refrequest._id}
+            >
+              <button onClick={() => handleCancelRequestIncoming(refrequest._id) }
+              className="absolute right-[1%] top-[0.5%]">
+                <X className="w-5 h-5"></X>
+              </button>
+              <div>
+                <p>From {refrequest.senderId.name} </p>
+              </div>
+
+              <div>
+                <p>The book :"{refrequest.bookId.title}"</p>
+              </div>
+              <div>
+                <p>
+                  Deleted :
+                  {new Date(refrequest.updatedAt).toLocaleDateString("it-IT")}
+                </p>
+              </div>
+            </div>
+          ))) : ( 
+            <span>NO REFUSED REQUESTS YET</span>
+          )}
+        </div>
+
+       <div className="flex flex-col items-center justify-center gap-4">
+          <span className="mt-2 text-xl ">Accepted</span>
+          
+          {
+          incomingAccepted.length > 0 ? (
+          incomingAccepted.map((accrequest) => (
+            <div
+              className="p-2 m-1 bg-green-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center w-[95%] "
+              key={accrequest._id}
+            >
+              <div>
+                <p>To {accrequest.senderId.name} </p>
+              </div>
+
+              <div>
+                <p>The Book:"{accrequest.bookId.title}"</p>
+              </div>
+              <div>
+                <p>
+                  Accepted:{" "}
+                  {new Date(accrequest.updatedAt).toLocaleDateString("it-IT")}
+                </p>
+              </div>
+              <div>
+                {(() => {
+                  if (accrequest.status === "returned") {
+                    return <p>this request was already completed</p>
+                  } 
+                  if (accrequest.confirmedByReciever && !accrequest.confirmedBySender) {
+                    return <p>You confirmed your request, waiting for the sender...</p>
+                  }
+                  return ( <button
+                    onClick={() => confirmLoan(accrequest._id)}
+                    className="flex items-center  gap-1 bg-blue-400 border border-blue-900 rounded-md p-1 text-sm font-light text-blue-800"
+                  >
+                    <PackageCheck></PackageCheck>
+                    Confirm
+                  </button> )
+                
+                  })()}
+     
+            </div>
+            </div>
+          ))) : (
+            <span>NO ACCEPTED REQUEST YET</span>
+          )}
+        </div>
+        </div>
       </div>
-    </div>
     </div>
   );
 };

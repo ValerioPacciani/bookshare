@@ -1,195 +1,231 @@
-const Book = require("../model/Book")
-const Loan = require("../model/Loan")
-const User = require("../model/User")
-
+const Book = require("../model/Book");
+const Loan = require("../model/Loan");
+const User = require("../model/User");
 
 const getLoans = async (req, res) => {
-    try {
-        const sender = req.user._id //lo prendo dal token del middleware di riconsocimento
-        const loans = await Loan.find({
-            senderId: sender
-        }).populate("senderId", "name email ").populate("ownerId", "name email").populate("bookId", "title author coverImage")
-        return res.status(200).json(loans);
-    } catch (error) {
-        return res.status(500).json({ message: "server Error" });
-    }
-}
+  try {
+    const sender = req.user._id; //lo prendo dal token del middleware di riconsocimento
+    const loans = await Loan.find({
+      senderId: sender,
+    })
+      .populate("senderId", "name email ")
+      .populate("ownerId", "name email")
+      .populate("bookId", "title author coverImage");
+    return res.status(200).json(loans);
+  } catch (error) {
+    return res.status(500).json({ message: "server Error" });
+  }
+};
 
 const createLoan = async (req, res) => {
+  try {
+    console.log("req.params.id:", req.params.id);
+    const senderId = req.user._id; //l user di sessione
+    const requestedBook = await Book.findById(req.params.id); //trovo il libro con l'id
+    const ownerId = requestedBook.owner; // l'utente a cui arriva la loan
+    if (!requestedBook) {
+      console.log("libro non esistente");
+      return res.status(404).json({ message: "id del libro non esistente" });
+    } else {
+      const ex = await Loan.findOne({
+        senderId,
+        ownerId,
+        bookId: req.params.id,
+      });
+      if (ex) {
+        // controllo duplicati
+        console.log("richiesta gia presente");
+        return res.status(400).json({ message: "la Richiesta è gia presente" });
+      }
+      console.log("req.params.id:", req.params.id);
+      if (requestedBook.isOnShare) {
+        //controllo se il libro è in richiesta
 
-    try {
-        console.log("req.params.id:", req.params.id)
-        const senderId = req.user._id //l user di sessione
-        const requestedBook = await Book.findById(req.params.id) //trovo il libro con l'id
-        const ownerId = requestedBook.owner; // lutente a cui arriva la loan
-        if (!requestedBook) {
-            console.log("libro non esistente")
-            return res.status(404).json({ message: "id del libro non esistente" })
-        } else {
+        await Loan.create({
+          senderId,
+          ownerId,
+          bookId: req.params.id,
+        });
 
-            const ex = await Loan.findOne({
-                senderId,
-                ownerId,
-                bookId: req.params.id
-            })
-            if (ex) { // controllo duplicati
-                console.log("richiesta gia presente")
-                return res.status(400).json({ message: "la Richiesta è gia presente" });
-            }
-            console.log("req.params.id:", req.params.id)
-            if (requestedBook.isOnShare) { //controllo se il libro è in richiesta
+        await User.updateOne(
+          { _id: senderId }, //trovo il sender
+          { $inc: { loans_sended: +1 } }, //incremento le loan inviate di 1
+        );
+        await User.updateOne(
+          { _id: ownerId }, //trovo il destinatario
+          { $inc: { loans_recieved: +1 } }, //incremento le loan ricevute di 1
+        );
 
-
-                await Loan.create({
-                    senderId,
-                    ownerId,
-                    bookId: req.params.id,
-                })
-
-                await User.updateOne(
-                    {_id : senderId},//trovo il sender
-                    {$inc:{loans_sended: +1}} //incremento le loan inviate di 1
-                )
-                 await User.updateOne(
-                    {_id : ownerId},//trovo il destinatario
-                    {$inc:{loans_recieved: +1}} //incremento le loan ricevute di 1
-                )
-
-                return res.status(200).json({ message: "Richiesta di prestito creata con successo" })
-
-            } else {
-                return res.status(400).json({ message: "Il libro richiesto non è disponibile al prestito" })
-            }
-        }
-
-
-    } catch (error) {
-
-        console.log("Errore:", error.message);
-        res.status(500).json({ Message: "Server Error" });
+        return res
+          .status(200)
+          .json({ message: "Richiesta di prestito creata con successo" });
+      } else {
+        return res
+          .status(400)
+          .json({
+            message: "Il libro richiesto non è disponibile al prestito",
+          });
+      }
     }
-}
+  } catch (error) {
+    console.log("Errore:", error.message);
+    res.status(500).json({ Message: "Server Error" });
+  }
+};
 
 const getLoansReceived = async (req, res) => {
-
-    try {
-        const ownerId = req.user._id
-        const loansRecievied = await Loan.find({
-            ownerId
-        }).populate("senderId", "name email ").populate("ownerId", "name email").populate("bookId", "title author coverImage")
-        //populate is a mongodb function that returns the fields of the specidied link, so for expample if i ha have bookID i can return the title
-        //The json will be {senderId: {_id : "dad231dsa1d, name:"Mario", email: "maririorossi@test.com"}}
-        return res.status(200).json(loansRecievied)
-
-    } catch (error) {
-        console.log("Errore:", error.message);
-        return res.status(500).json({ Message: "Server Error" });
-    }
-}
+  try {
+    const ownerId = req.user._id;
+    const loansRecievied = await Loan.find({
+      ownerId,
+    })
+      .populate("senderId", "name email ")
+      .populate("ownerId", "name email")
+      .populate("bookId", "title author coverImage");
+    //populate is a mongodb function that returns the fields of the specidied link, so for expample if i ha have bookID i can return the title
+    //The json will be {senderId: {_id : "dad231dsa1d, name:"Mario", email: "maririorossi@test.com"}}
+    return res.status(200).json(loansRecievied);
+  } catch (error) {
+    console.log("Errore:", error.message);
+    return res.status(500).json({ Message: "Server Error" });
+  }
+};
 
 const updateLoanStatus = async (req, res) => {
+  try {
+    const acceptedStatus = ["accepted", "refused", "returned"];
+    const statusTo = req.body.status;
+    const loanId = req.params.id;
+
+    if (!acceptedStatus.includes(statusTo)) {
+      return res.status(400).json({ message: "status non valido" });
+    }
+
+    const loanUpdate = await Loan.findOneAndUpdate(
+      { _id: loanId },
+      { status: statusTo },
+      { new: true }, //that's the return of the function, so i can return the new document
+    );
+    return res.status(200).json(loanUpdate);
+  } catch (e) {
+    return res.status(500).json({ message: "server error" });
+    console.log("message:", e.error);
+  }
+};
+
+const confirmLoan = async (req, res) => {
+  const requestId = req.params.id;
+  const userId = req.user._id;
+  if (!requestId) {
+    console.log(requestId, "  " + userId);
+    return res.status(500).json({ message: "loan non trovata/indefinita" });
+  }
+  if (!userId) {
+    console.log(requestId, "  " + userId);
+    return res.status(500).json({ message: "utente non definito" });
+  } else {
     try {
-        const acceptedStatus = ["accepted", "refused", "returned"];
-        const statusTo = req.body.status;
-        const loanId = req.params.id;
+      //capisco chi ha lanciato la conferma dal frontend utilizzando req.user._id e confrontandolo con il valore all'interno della loan
+      const loan = await Loan.findById(requestId);
+      if (loan.ownerId.toString() === userId.toString()) {
+        loan.confirmedByReciever = true;
+        await loan.save();
+      } else if (loan.senderId.toString() === userId.toString()) {
+        loan.confirmedBySender = true;
+        await loan.save();
+      }
+      if (loan.confirmedByReciever && loan.confirmedBySender) {
+        loan.status = "returned";
 
-        if (!acceptedStatus.includes(statusTo)) {
-            return res.status(400).json({ message: "status non valido" })
-        }
+        await User.updateOne(
+          //update dell user, per mentenre in memoria le loan scambiate
+          { _id: loan.ownerId },
+          { $inc: { loans_recieved_completed: +1 } },
+        );
 
-        const loanUpdate = await Loan.findOneAndUpdate(
-            { _id: loanId },
-            { status: statusTo },
-            { new: true } //that's the return of the function, so i can return the new document
-            
-        )
-        return res.status(200).json(loanUpdate);
+        await User.updateOne(
+          { _id: loan.senderId },
+          { $inc: { loans_sended_completed: +1 } },
+        );
 
+        await loan.save();
+        return res
+          .status(200)
+          .json({
+            message:
+              "loan aggiornata con successo, entrambi gli attori hanno confermato",
+          });
+      } else {
+        return res
+          .status(200)
+          .json({ message: "loan aggiurnata con successo" });
+      }
     } catch (e) {
-        return res.status(500).json({ message: "server error" })
-        console.log("message:", e.error);
+      console.log(e.mes);
+      return res.status(500).json({ message: e.message });
     }
-
-
-}
-
-const confirmLoan = async (req,res) => {
-    const requestId = req.params.id
-    const userId = req.user._id
-    if(!requestId) {
-        console.log(requestId, "  " +userId)
-        return res.status(500).json({message : "loan non trovata/indefinita"})
-    }
-    if(!userId) {
-        console.log(requestId, "  " +userId)
-        return res.status(500).json({message: "utente non definito"})
-    } else {
-        try {
-            //capisco chi ha lanciato la conferma dal frontend utilizzando req.user._id e confrontandolo con il valore all'interno della loan
-            const loan = await Loan.findById(requestId)
-            if(loan.ownerId.toString() === userId.toString() ){
-                loan.confirmedByReciever = true;
-                await loan.save();
-            } else if (loan.senderId.toString() === userId.toString()) {
-                loan.confirmedBySender = true;
-                await loan.save();
-            }
-            if (loan.confirmedByReciever && loan.confirmedBySender) {
-                loan.status ="returned";
-
-                await User.updateOne ( //update dell user, per mentenre in memoria le loan scambiate
-                    {_id: ownerId},
-                    {$inc : {loans_recieved_completed : +1}}
-                )
-
-                 await User.updateOne ( 
-                    {_id: senderId},
-                    {$inc : {loans_sended_completed : +1}}
-                )
-
-                await loan.save();
-                return res.status(200).json({message: "loan aggiornata con successo, entrambi gli attori hanno confermato"})
-
-                
-
-            } else {
-                return res.status(200).json({message: "loan aggiurnata con successo"})
-            }
-
-           
-
-        }catch (e){
-            console.log(e.error)
-        return res.status(500).json({message: e.error})
-        }
-    }
-
-
-} 
+  }
+};
 
 const deleteLoan = async (req, res) => {
-    try {
-        const requestId = req.params.id
-        if (!requestId) {
-            return res.status(400).json({ message: "Id della richiesta non esistente" })
-        }
-        const delLoan = await Loan.findOneAndDelete({
-            _id: requestId
-        })
-        return res.status(200).json(delLoan)
-    } catch (e) {
-        console.log("message:", e.error);
-        return res.status(500).json({ message: "server error" })
-
+  try {
+    const requestId = req.params.id;
+    if (!requestId) {
+      return res
+        .status(400)
+        .json({ message: "Id della richiesta non esistente" });
     }
-}
+    const delLoan = await Loan.findOneAndDelete({
+      _id: requestId,
+    });
+    return res.status(200).json(delLoan);
+  } catch (e) {
+    console.log("message:", e.error);
+    return res.status(500).json({ message: "server error" });
+  }
+};
+const UpdateAddress = async (req, res) => {
+  try {
+    const loanId = req.params.id;
+    const newAddress = req.body.address;
 
+    const update = await Loan.findByIdAndUpdate(
+      loanId,
+      { sender_address: newAddress },
+      { new: true },
+    );
+    return res.status(200).json({message: "loan aggiornata"})
+  } catch (e) {
+    return res.status(500).json({ message: e.message });
+  }
+};
+const UpdateMethod = async (req, res) => {
+  try {
+    const loanId = req.params.id;
+
+    const newMethod = req.body.method;
+    
+
+    const updatedLoan = await Loan.findByIdAndUpdate(
+      loanId,
+      {
+        decided_shipping_method : newMethod,
+      },
+      { new: true },
+    );
+  } catch (e) {
+    console.log(e.message);
+    return res.status(500).json({ messagge: e.message });
+  }
+};
 
 module.exports = {
-    getLoans,
-    createLoan,
-    getLoansReceived,
-    updateLoanStatus,
-    deleteLoan,
-    confirmLoan
-}
+  getLoans,
+  createLoan,
+  getLoansReceived,
+  updateLoanStatus,
+  deleteLoan,
+  confirmLoan,
+  UpdateMethod,
+  UpdateAddress
+};
