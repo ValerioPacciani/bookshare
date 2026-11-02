@@ -3,6 +3,7 @@ import axiosClient from "../api/axiosConfig";
 import Navbar from "../components/Navbar";
 import { Trash2, Check, PackageCheck, ChevronDown, X } from "lucide-react";
 import SenderModal from "../components/SenderModal";
+import RecieverModal from "../components/RecieverModal";
 
 const Requests = () => {
 
@@ -17,6 +18,9 @@ const Requests = () => {
 
   //GestioneModali 
   const [senderModalOpen,setSenderModalOpen] = useState(false);
+  const [recieverModalOpen,setRecieverModalOpen] = useState(false);
+
+  const [endLoan,setEndLoan] = useState(false)
 
 
   const handleSendDropdown = () => {
@@ -132,16 +136,17 @@ const Requests = () => {
   setSendPending(sendRequests.filter((loan) => loan.status === "pending"));
   setSendRefused(sendRequests.filter((loan) => loan.status === "refused").filter((loan) => !sendedHiddenIds.includes(loan._id))); //filtro anche nel caso non deve includere la bleclost
   setSendAccepted(sendRequests.filter(
-    (loan) => loan.status === "accepted" || loan.status === "returned", //todo aggiungere returned
+    (loan) => loan.status === "accepted" || loan.status === "returned" || loan.status ==="senderDone" 
   ));
   }
 
   useEffect(() => {
     fetchreq();
   }, [buttonclicked]);
-
-  console.log("richieste mandate: ", sendRequests);
+  console.log("loan salvata? : ", endLoan)
+  console.log("richieste mandate: ", sendAccepted);
   console.log("richieste in arrivo: ", incomingRequests);
+  //console.log("status first:",sendAccepted[1].loan.status )
 
   return (
     <div>
@@ -273,11 +278,10 @@ const Requests = () => {
                 </p>
               </div>
               <div>
-                {(() =>{ if (sendaccrequest.status === "returned")
-                { return <p>this request was already completed</p>}
-                 if (sendaccrequest.confirmedBySender && !sendaccrequest.confirmedByReciever) {
-                  return <p> You already confirmed the request, waiting for the reciever...</p>
-                 } return (
+                {(() =>{ if (!endLoan && sendaccrequest.status !== "senderDone")
+                { 
+                  console.log("status:" ,sendaccrequest.status)
+                  return (
                   <div>
                   <button
                     onClick={() => setSenderModalOpen(true)}
@@ -287,9 +291,18 @@ const Requests = () => {
                     <PackageCheck></PackageCheck>
                     Confirm
                   </button>
-                  <SenderModal isOpen={senderModalOpen} onClose={() => setSenderModalOpen(false)} loanId={sendaccrequest._id}></SenderModal>
+                  <SenderModal isOpen={senderModalOpen} onClose={() => setSenderModalOpen(false)} loanId={sendaccrequest._id} endLoan={setEndLoan}></SenderModal>
                   </div>
-                 )}
+                 )} 
+                 
+                 if (sendaccrequest.status === "senderDone"){
+                  return (<div> 
+                    <p> {"you choosed"} {sendaccrequest.decided_shipping_method}  {",wait for the owner"}</p>
+                  </div>)
+                
+                 }
+                }
+                
                 )()}
 
                 
@@ -432,23 +445,26 @@ const Requests = () => {
               </div>
               <div>
                 {(() => {
-                  if (accrequest.status === "returned") {
-                    return <p>this request was already completed</p>
+                  if (!accrequest.confirmedBySender) {
+                    return <p>This request is pending, wait for the sender to choose the method of exchange</p>
                   } 
-                  if (accrequest.confirmedByReciever && !accrequest.confirmedBySender) {
-                    return <p>You confirmed your request, waiting for the sender...</p>
-                  }
+                  if (!accrequest.confirmedByReciever && accrequest.confirmedBySender) {
                   return ( <button
-                    onClick={() => confirmLoan(accrequest._id)}
+                    onClick={
+                      () => {confirmLoan(accrequest._id),
+                      () => setRecieverModalOpen(true)
+                    }}
+
                     className="flex items-center  gap-1 bg-blue-400 border border-blue-900 rounded-md p-1 text-sm font-light text-blue-800"
                   >
                     <PackageCheck></PackageCheck>
                     Confirm
                   </button> )
-                
+                  }
                   })()}
+                  <RecieverModal isOpen={recieverModalOpen} onClose={() => setRecieverModalOpen(false)} sendername={"nome del mandante"} address={"indirizzo del mandante"}></RecieverModal>
      
-            </div>
+              </div>
             </div>
           ))) : (
             <span>NO ACCEPTED REQUEST YET</span>

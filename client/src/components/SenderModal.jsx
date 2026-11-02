@@ -7,7 +7,7 @@ import axiosClient from "../api/axiosConfig";
 
 //Invio al backend la scelta dell utente
 
-const AddressModal = ({isOpenAddress,onCloseAddress,loanId}) => {
+const AddressModal = ({isOpenAddress,onCloseAddress,loanId,endLoan,closeFather}) => {
 
   const addressRef = useRef(null); 
   const handleAddressSaving = async()  => {
@@ -15,6 +15,9 @@ const AddressModal = ({isOpenAddress,onCloseAddress,loanId}) => {
     console.log("loanId: ",loanId)
   try {
    const resp = await axiosClient.put("/api/loans/update_address/" + loanId ,{address})
+   const respA = await axiosClient.put("/api/loans/update/" + loanId, {status : "senderDone"})
+   onCloseAddress()
+   closeFather(false)
   } catch (e) {
 
     console.log(e.message)
@@ -40,7 +43,11 @@ const AddressModal = ({isOpenAddress,onCloseAddress,loanId}) => {
             <input
             type="text" ref={addressRef} defaultValue="">
             </input>
-            <button onClick={handleAddressSaving}>
+            <button onClick={ () => {
+               handleAddressSaving()
+               endLoan(true)
+            }
+            }>
               save
             </button>
             </div>
@@ -58,7 +65,7 @@ const AddressModal = ({isOpenAddress,onCloseAddress,loanId}) => {
 } 
 
 
-const SenderModal = ({ isOpen, onClose, loanId }) => {
+const SenderModal = ({ isOpen, onClose, loanId, endLoan }) => {
   //Modal dell'indirizzo
   const[isOpenAddress,setIsOpenAddress] = useState(false)
   
@@ -68,22 +75,26 @@ const SenderModal = ({ isOpen, onClose, loanId }) => {
 
   const HandleClick = async (method) => {
     setNewMethod(method)
+    console.log("ID passato al modale:", loanId)
     try {
       const resp = await axiosClient.put("/api/loans/update_method/" + loanId, {method})
+      console.log("prima chiamata tornata", resp.data)
+      const respA = await axiosClient.put("/api/loans/update/" + loanId, {status : "senderDone"})
 
-      console.log("nuova loan",resp.data)
+      console.log("seconda chimata tornata", respA.data)
+
+      onClose();
+      endLoan(true)
+     
+      
+
     } catch (e) {
       console.log(e.message)
     }
     
   }
 
-  const SendMethod = async () => {
-  
 
-
-
-}
 
 console.log(newMethod)
 
@@ -126,12 +137,14 @@ console.log(newMethod)
               costs.
             </p>
           </div>
-          <AddressModal isOpenAddress={isOpenAddress} onCloseAddress={() => setIsOpenAddress(false)} loanId = {loanId}></AddressModal>
+          <AddressModal isOpenAddress={isOpenAddress} closeFather = {onClose} onCloseAddress={() => setIsOpenAddress(false)} loanId = {loanId} endLoan={endLoan}></AddressModal>
 
           {/* Opzione 2: Incontro */}
           <div
             onClick={() => {
-               HandleClick("encounter")
+              HandleClick("encounter")
+             
+              
                
             }}
             className="group cursor-pointer border-2 border-gray-200 rounded-2xl p-5 flex flex-col justify-between hover:border-emerald-500 hover:bg-emerald-50/50 transition-all duration-200 shadow-xs hover:shadow-md"
@@ -152,7 +165,8 @@ console.log(newMethod)
         {/* opzione 3: Lascialo in un punto*/}
         <div
           onClick={() => {
-             HandleClick("bookcrossing")
+            HandleClick("bookcrossing")
+             
           }}
           className="group cursor-pointer border-2 border-gray-200 rounded-2xl
           p-5 flex flex-col justify-between hover:border-red-500

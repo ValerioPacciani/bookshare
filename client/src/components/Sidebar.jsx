@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { Map, House, Compass, Cog, User, ArrowLeftToLine } from "lucide-react"
+import { Map, House, Compass, Cog, User, ArrowLeftToLine,Loader } from "lucide-react"
 import { useState } from "react"
 
 const Sidebar = () => {
@@ -42,9 +42,14 @@ const Sidebar = () => {
                 <User />
                 <Link to={"/profile"}>Profile</Link>
             </div>
+            <div className="flex flex-row space-x-3 mb-4 p-1 hover:bg-pink-100  ml-4 rounded-l-2xl">
+                <Loader/>
+                <Link to={"/pending"}>Pending</Link>
+            </div>
+
 
         </div>
-        
+            
          )
     )
 }

@@ -8,8 +8,8 @@ const getLoans = async (req, res) => {
     const loans = await Loan.find({
       senderId: sender,
     })
-      .populate("senderId", "name email ")
-      .populate("ownerId", "name email")
+      .populate("senderId", "name email display_name avatar ")
+      .populate("ownerId", "name email display_name avatar")
       .populate("bookId", "title author coverImage");
     return res.status(200).json(loans);
   } catch (error) {
@@ -93,7 +93,7 @@ const getLoansReceived = async (req, res) => {
 
 const updateLoanStatus = async (req, res) => {
   try {
-    const acceptedStatus = ["accepted", "refused", "returned"];
+    const acceptedStatus = ["accepted", "refused", "returned","senderDone"];
     const statusTo = req.body.status;
     const loanId = req.params.id;
 
@@ -213,6 +213,8 @@ const UpdateMethod = async (req, res) => {
       },
       { new: true },
     );
+
+    return res.status(200).json({messagge: "loan Aggiornata!"})
   } catch (e) {
     console.log(e.message);
     return res.status(500).json({ messagge: e.message });
