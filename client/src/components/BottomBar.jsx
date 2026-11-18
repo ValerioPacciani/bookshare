@@ -3,6 +3,9 @@
 import { User, X } from "lucide-react";
 import Bookcard from "./Bookcard";
 import { Link } from "react-router-dom";
+
+
+
 const BottomBar = (props) =>  {
 
 //console.log("BottomBar OnRequestLoan-> ", props.onRequestLoan)
@@ -10,6 +13,7 @@ const BottomBar = (props) =>  {
 const sharedBooks = props.sharedBooks;
 const activeUser = props.activeUser;
 const onRequestLoan = props.onRequestLoan;
+const activeButton = props.checkLoanCliked;
 
 
 
@@ -35,7 +39,7 @@ return (
      
           <div className="flex gap-3">
             {sharedBooks.map((book) => (
-              <Bookcard className="mx-2" onRequestLoan = {onRequestLoan} key={book._id} id={book._id}  size={"small"} mode={"request"} title={book.title} author={book.author} isbn={book.isbn} coverImage={book?.coverImage}>
+              <Bookcard className="mx-2" buttonIsActive = {activeButton}onRequestLoan = {onRequestLoan} key={book._id} id={book._id}  size={"small"} mode={"request"} title={book.title} author={book.author} isbn={book.isbn} coverImage={book?.coverImage}>
               </Bookcard>
             ))}
           </div>

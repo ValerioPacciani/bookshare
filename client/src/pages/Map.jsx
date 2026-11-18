@@ -35,6 +35,7 @@ const Map = () => {
   const [ready, setReady] = useState(false);
   const [radius, setRadius] = useState(parseInt(1000000));
   const [isActive,setIsActive] = useState(false);
+  const [isAlreadyRequested,setIsAlreadyRequested] = useState(false)
 
 
 
@@ -53,12 +54,24 @@ const Map = () => {
   }
 
   async function onRequestLoan(bookId) {
+    console.log("stato:",isAlreadyRequested)
+    if(isAlreadyRequested) return; //controllo se ho gia fatto la richiesta
     try {
       const resp = await axiosClient.post("api/loans/" + bookId)
       console.log(resp.data)
-      //TODO: questa deve essere possibile da fare solo una volta, se la richiesta è gia presente non dovrebbe essere chiamata
+      setIsAlreadyRequested(true);
     } catch (error) {
-      console.log(error.message);
+      if(error.response) { //questa condizione serve per come gestisce gli errori axios, error.response esiste solo se la chiamata e arrivata e andata a "buon fine" ovvero se non c'è stato un errore di rete
+        const statusCode = error.response.status;
+        const message = error.response.data.message;
+
+        if(statusCode === 400 && message === "la Richiesta è gia presente") { //nal caso ho un duplicato
+         setIsAlreadyRequested(true)
+        }
+      
+      }
+    } finally {
+      setIsAlreadyRequested(false)
     }
   }
 
@@ -153,7 +166,7 @@ const Map = () => {
             </Popup>
           </Marker>
         </MapContainer>
-        <BottomBar onClose= {() => setIsActive(prev => !prev)}onRequestLoan = {onRequestLoan} sharedBooks = {sharedBooks} isActive = {isActive} activeUser= {activeUser}></BottomBar>
+        <BottomBar onClose= {() => setIsActive(prev => !prev)}onRequestLoan = {onRequestLoan} checkLoanCliked={isAlreadyRequested} sharedBooks = {sharedBooks} isActive = {isActive} activeUser= {activeUser}></BottomBar>
       </div>
       
     );

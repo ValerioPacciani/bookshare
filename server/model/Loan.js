@@ -30,7 +30,7 @@ const loanSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["pending", "accepted", "refused", "returned", "senderDone"],
+      enum: ["pending", "accepted", "refused", "returned", "senderDone","readyToShip"],
       default: "pending",
       required: true,
     },

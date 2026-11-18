@@ -11,6 +11,7 @@ import Profile from './pages/Profile'
 import User from "./pages/User";
 import Settings from "./pages/Settings";
 import Pending from "./pages/Pending";
+import Faq from "./pages/Faq";
 
 //TODO quando creo una chiamata di post se ho un immagine devo farlo sempre con multipart/form-data altimenti multer mi da errore nel backend
 
@@ -28,6 +29,7 @@ function App() {
         <Route path="/map/user/:id" element={<User/>}/>
         <Route path="/settings" element = {<Settings/>}/>
         <Route path="/pending" element = {<Pending/>}/>
+        <Route path="/faq" element = {<Faq/>} /> 
       </Routes>
     </BrowserRouter>
   )

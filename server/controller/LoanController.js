@@ -93,7 +93,7 @@ const getLoansReceived = async (req, res) => {
 
 const updateLoanStatus = async (req, res) => {
   try {
-    const acceptedStatus = ["accepted", "refused", "returned","senderDone"];
+    const acceptedStatus = ["accepted", "refused", "returned","senderDone","readyToShip"];
     const statusTo = req.body.status;
     const loanId = req.params.id;
 

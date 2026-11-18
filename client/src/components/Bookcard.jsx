@@ -1,4 +1,4 @@
-const Bookcard = ({ title, author, onRequestLoan, coverImage, isbn, size, mode, id }) => {
+const Bookcard = ({ buttonIsActive,title, author, onRequestLoan, coverImage, isbn, size, mode, id }) => {
   //console.log("Bookcard onrequestLona -> ", onRequestLoan);
   const isSmall = size === "small";
   // Mantengo esattamente le tue classi di grandezza originarie
@@ -31,11 +31,12 @@ const Bookcard = ({ title, author, onRequestLoan, coverImage, isbn, size, mode, 
         {/* Button for request Loan*/}
         {mode === "request" && (
           <button
-            onClick={() => onRequestLoan(id)}
-            className={`w-full cursor-pointer flex items-center justify-center font-semibold rounded-md bg-indigo-600 text-white shadow transition-all duration-200 hover:bg-indigo-500 active:scale-[0.95] ${isSmall ? "py-1 text-[10px] mt-0.5" : "py-1.5 text-xs mt-1"
+            onClick={ 
+              () => {if(!buttonIsActive) return; onRequestLoan(id)}}
+            className={`${!buttonIsActive ? "cursor-not-allowed" : "cursor-pointer"} w-full  flex items-center justify-center font-semibold rounded-md bg-indigo-600 text-white shadow transition-all duration-200 hover:bg-indigo-500 active:scale-[0.95] ${isSmall ? "py-1 text-[10px] mt-0.5" : "py-1.5 text-xs mt-1"
               }`}
           >
-            Ask
+            {buttonIsActive ? "Ask" : "Lent"}
           </button>
         )}
       </div>

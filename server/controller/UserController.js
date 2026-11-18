@@ -31,6 +31,27 @@ const getUserData = async (req, res) => {
   }
 };
 
+const updateTrustiness = async(req,res) => {
+  try {
+    const userId = req.user._id;
+    if(!userId) {
+       return res.status(500).json({message: "utente non trovato"})
+    }
+    const amount = req.body.amount; //valore del decremento/incremnto, i valori positivi incrementano, i valori negativi decrementano
+    const trusutiness = await User.findByIdAndUpdate(userId, {
+      $inc : {trust_index : amount} },
+      {new : true}
+    );
+    return res.status(200).json({message:"trust_index modificato correttamente"})
+
+
+  } catch (e) {
+    return res.status(500).json({message: "errore aggiornamento trust index"})
+
+
+  }
+
+}
 
 const getExternalUserData = async(req,res) => {
   try{  
@@ -167,5 +188,6 @@ module.exports = {
   updateGenresImages,
   getGenreImage,
   updateProfileSettings,
+  updateTrustiness,
   RetrieveSettings,
 };

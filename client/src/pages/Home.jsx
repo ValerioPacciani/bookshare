@@ -39,7 +39,7 @@ const Home = () => {
             if (!booksByCategories.has(genre)) { //gestione dei duplicati
               booksByCategories.set(genre, []);
               }
-            for(let c = 0; c< book.categories.length; c++)
+            for(let c = 0; c< book.categories?.length; c++)
               if(book.categories[c] === genre) {
               booksByCategories.get(genre).push({title : book.title, id: book._id}); //torno solo cio che mi serve, se mi serve altro posso modificare direttamente da qua 
               }

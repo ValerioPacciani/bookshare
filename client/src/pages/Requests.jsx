@@ -6,8 +6,8 @@ import SenderConfirmModal from "../components/SenderConfirmModal";
 import RecieverModal from "../components/RecieverModal";
 import { useNavigate } from "react-router-dom";
 
-//TODO Ho un loop nelle request, non aggiorno lo status nel backend da qualcheparte TOFIX
 
+//TODO nella parte di Reciever Modal , il modal si apre e si chiude instantamente
 const Requests = () => {
   //Navigazione
 
@@ -16,6 +16,11 @@ const Requests = () => {
   //gestione frontend
   const [sendDropdownStatus, updateSendDropdownStatus] = useState(false);
   const [sendDropArrow, rotateSendDropArrow] = useState(false);
+
+
+  const [loanClicked,setLoanClicked] = useState(null)
+  const [recieverLoanClicked,setRecieverLoanClicked] = useState(null)
+ 
 
   const [arrivedDropdownStatus, updateArrivedDropdownStatus] = useState(false);
   const [arrivedDropArrow, rotateArrivedDropArrow] = useState(false);
@@ -41,7 +46,7 @@ const Requests = () => {
   //gestione dati
   const [sendRequests, setSendRequests] = useState([]);
   const [incomingRequests, setIncomingRequests] = useState([]);
-  const [buttonclicked, setButtonClicked] = useState(false);
+  const [buttonclicked, setButtonClicked] = useState(false); //aggiornamento della pagina , lo chiamo dopo i fetch
 
   //Filtri sull array generale delle richieste, questo è per mostrare solo quelle giuste nelle varie sezioni
   const [incomingAccepted, setIncomingAccepted] = useState([]);
@@ -164,7 +169,8 @@ const Requests = () => {
         (loan) =>
           loan.status === "accepted" ||
           loan.status === "returned" ||
-          loan.status === "senderDone",
+          loan.status === "senderDone"||
+          loan.status === "readyToShip"
       ),
     );
   }
@@ -288,6 +294,7 @@ const Requests = () => {
           <span className="mt-2 text-xl">Accepted</span>
           {sendAccepted.length > 0 ? (
             sendAccepted.map((sendaccrequest) => (
+              
               <div
                 className="w-[95%] p-2 m-1 bg-green-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
                 key={sendaccrequest._id}
@@ -309,8 +316,9 @@ const Requests = () => {
                 </div>
                 <div>
                   {(() => {
-                    if (!endLoan && sendaccrequest.status !== "senderDone") {
+                    if (sendaccrequest.status !== "readyToShip" ) {
                       console.log("status:", sendaccrequest.status);
+                      
                       return (
                         <div className=" flex flex-row justify-center items-center gap-2">
                           <span>
@@ -319,8 +327,8 @@ const Requests = () => {
                             {sendaccrequest.decided_shipping_method}
                           </span>
                           <button
-                            onClick={() => setSenderConfirmModalOpen(true)}
-                            className="flex items-center  gap-1 bg-blue-400 border border-blue-900 rounded-md p-1 text-sm font-light text-blue-800"
+                            onClick={() => { setLoanClicked(sendaccrequest);setSenderConfirmModalOpen(true)}}
+                            className="flex items-center  gap-1 bg-blue-400 border border-blue-900 rounded-md p-1 text-sm font-light text-blue-800 cursor-pointer"
                           >
                             <PackageCheck></PackageCheck>
                             Confirm
@@ -328,22 +336,39 @@ const Requests = () => {
                         </div>
                       );
                     }
+                    else {
+                      return(
+                        <div className=" flex flex-row justify-center items-center gap-2">
+                         
+                          <button 
+                          onClick={() => {navigate("/pending")}}
+                          className="p-1 flex flex-row items-center justify-center cursor-pointer h-10 w-24 bg-blue-500 border rounded-xl border-black hover:bg-blue-300">
+                            
+                            Check more
+                
+                          </button>
+                        </div>
+                      );
+                      
+                    }
                   })()}
                 </div>
-              <SenderConfirmModal
-          isOpen={senderConfirmModalOpen}
-          onClose={() => {
-            setSenderConfirmModalOpen(false);
-          }}
-          LoanId={sendaccrequest}
-        ></SenderConfirmModal>
+              
               </div>
             ))
           ) : (
             <span>NO REQUESTS ACCEPTED YET</span>
           )}
         </div>
-        
+        <SenderConfirmModal
+          isOpen={senderConfirmModalOpen && loanClicked !== null}
+          onClose={() => {
+            setLoanClicked(null); //restore del id della loan (per estire le altre)
+            setSenderConfirmModalOpen(false); // open
+            setButtonClicked((prev) => !prev) //aggiornamento della pagine e render dei dati dal server
+          }}
+          LoanId={loanClicked}
+        ></SenderConfirmModal>
       </div>
 
       {/* RICHIESTE IN ARRIVO */}
@@ -396,8 +421,11 @@ const Requests = () => {
                   <div className="flex flex-row gap-6">
                     <button
                       onClick={() => {
-                        updateLoanRequest(increquest._id, "accepted");
+                        setRecieverLoanClicked(increquest)
                         setRecieverModalOpen(true);
+
+                        updateLoanRequest(increquest._id, "accepted");
+                       
                       }}
                       className="flex items-center pr-3 bg-green-400 border border-green-900 rounded-md p-1 text-sm text-green-800 font-light"
                     >
@@ -414,17 +442,18 @@ const Requests = () => {
                       <Trash2></Trash2>Refuse
                     </button>
                   </div>
-                  <RecieverModal
-                    isOpen={recieverModalOpen}
-                    onClose={() => setRecieverModalOpen(false)}
-                    loanId={increquest._id}
-                    endLoan={setEndLoan}
-                  ></RecieverModal>
+                 
                 </div>
               ))
             ) : (
               <span>NO INCOMING REQUEST YET</span>
             )}
+             <RecieverModal
+                    isOpen={recieverModalOpen}
+                    onClose={() => setRecieverModalOpen(false)}
+                    loanId={recieverLoanClicked?._id  }
+                    endLoan={setEndLoan}
+                  ></RecieverModal>
           </div>
 
           <div className="flex flex-col items-center justify-center gap-4">
@@ -504,7 +533,7 @@ const Requests = () => {
                       ) {
                         return (
                           <button
-                            onClick={confirmLoan(accrequest._id)}
+                            onClick={() => {confirmLoan(accrequest?._id)}}
                             className="flex items-center  gap-1 bg-blue-400 border border-blue-900 rounded-md p-1 text-sm font-light text-blue-800"
                           >
                             <PackageCheck></PackageCheck>
