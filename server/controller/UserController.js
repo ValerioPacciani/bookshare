@@ -176,7 +176,40 @@ const updateProfileSettings = async(req,res) => {
     }
    }
 
+const updateProfileData = async(req,res) => {
+    const userId = req.user._id;
+    if(!userId) {
+      return res.status(404).json({message:"utente inesistente"})
+    }
+    try {
+        const { name } = req.body;
+    
+        let avatar_image = "";
+        if (req.file) {
+          avatar_image = req.file.path;
+          const updatedprofile = await User.findByIdAndUpdate(userId,{
+            avatar: avatar_image
+          },
+        {new : true})
+        return res.status(200).json({message :"immagine aggiornata"})
+        } else {
+          const userData = await User.findById(userId); 
+          avatar_image = userData.avatar
 
+        }
+        const updatedProfile = await User.findByIdAndUpdate(userId, {
+          name : name,
+        })
+         return res.status(200).json({message :"dati utente aggiornati"})
+
+    } catch (e) {
+      return res.status(500).json({message:"server error"})
+    }
+
+  
+
+
+}
 
 
 
@@ -190,4 +223,5 @@ module.exports = {
   updateProfileSettings,
   updateTrustiness,
   RetrieveSettings,
+  updateProfileData
 };

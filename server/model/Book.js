@@ -47,6 +47,12 @@ const bookSchema = new mongoose.Schema(
       ref: "User", //collegamento con la collezione User, cosi posso fare populate per prendere i dati dell'utente
       required: true,
     },
+    locked: {
+      //segnala la presenza di una richiesta in attivo, quinid il libro diventam omentanemente lockato e non puo partecipare ad altre richieste
+      type: Boolean,
+      required : true,
+      default : false
+    }
   },
   { timestamps: true }, //crea automaticamente campi createdAt e updatedAt, lo fa mongodb come secondo argomento
 );

@@ -12,7 +12,7 @@ userRouter.get("/genres_images",protectionMiddleware,controller.getGenreImage)
 userRouter.get("/retrieve_pref",protectionMiddleware,controller.RetrieveSettings)
 
 userRouter.post("/genres_images/:genre",protectionMiddleware,imagesMiddleware.single("genre_image"),controller.updateGenresImages)
-
+userRouter.put("/update",protectionMiddleware,imagesMiddleware.single("avatar_image"),controller.updateProfileData)
 userRouter.put("/profile_visibility",protectionMiddleware, controller.updateProfileSettings)
 userRouter.put("/update/trust_index",protectionMiddleware,controller.updateTrustiness) //it take the id of the current user that lounch the modification
 

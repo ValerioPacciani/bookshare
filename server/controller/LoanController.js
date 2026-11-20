@@ -55,6 +55,10 @@ const createLoan = async (req, res) => {
           { _id: ownerId }, //trovo il destinatario
           { $inc: { loans_recieved: +1 } }, //incremento le loan ricevute di 1
         );
+        await Book.updateOne(
+          {_id : req.params.id},
+          {$set: {locked : true} }
+        )
 
         return res
           .status(200)
@@ -99,6 +103,12 @@ const updateLoanStatus = async (req, res) => {
 
     if (!acceptedStatus.includes(statusTo)) {
       return res.status(400).json({ message: "status non valido" });
+    }
+    if (statusTo ==="refused") {
+      const updateBook = await Loan.findById(loanId).populate("bookId")
+      updateBook.bookId.locked = false,
+      await updateBook.bookId.save()
+      
     }
 
     const loanUpdate = await Loan.findOneAndUpdate(
@@ -175,6 +185,9 @@ const deleteLoan = async (req, res) => {
         .status(400)
         .json({ message: "Id della richiesta non esistente" });
     }
+    const updateBook = await Loan.findById(requestId).populate("bookId")
+      updateBook.bookId.locked = false ; //aggiorno lo stato del libro, ora è libero e puo essere richiesto nuovamente
+      await updateBook.bookId.save()
     const delLoan = await Loan.findOneAndDelete({
       _id: requestId,
     });

@@ -77,7 +77,7 @@ const Register = () => {
 
         } catch (error) {
             //TODO MOSTRARE ERRORI NELLA PAGINA
-            console.error(error.response.data.message)
+            console.error(error?.response.data.message)
         }
     }
     return (

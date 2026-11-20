@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Navbar from "../components/Navbar";
 import { useNavigate } from "react-router-dom";
 
 import axiosClient from "../api/axiosConfig";
-import { CircleQuestionMark } from "lucide-react";
+import { CircleQuestionMark , Pencil} from "lucide-react";
 import GenericDataCard from "../components/GenericDataCard";
 import BadgeViewer from "../components/BadgeViewer";
 
@@ -68,9 +68,28 @@ function DataHolder({ data, description }) {
 }
 
 const Profile = () => {
+  const inputRef = useRef(null)
   const navigate = useNavigate();
   const [profileData, setProfileData] = useState({});
   const [booksStatData, setBooksStatData] = useState({});
+
+  const updateImage = async(e) => {
+    const avatar_image = e.target.files?.[0];
+    console.log(avatar_image)
+    if (!avatar_image) {
+      return null
+    }
+    const formData = new FormData();
+    formData.append("avatar_image", avatar_image);
+    try {
+      const updateImage = await axiosClient.put("/api/user/update",formData)
+      return (updateImage.data)
+
+    } catch(e){
+      console.log(e?.response.data.message)
+    }
+
+  }
 
   async function fetchUserData() {
     try {
@@ -101,7 +120,22 @@ const Profile = () => {
       <Navbar></Navbar>
       <div className="mt-12 h-full bg-slate-200 max-w-7xl mx-auto p-6 flex flex-col items-center rounded-2xl border border-gray-800">
         <div className="grid grid-cols-2 gap-2">
-          <div className="col-1 m-4 w-48 h-48 bg-amber-500 rounded-2xl overflow-hidden border border-gray-600">
+          <div className=" group relative col-1 m-4 w-48 h-48 bg-slate-500 rounded-2xl overflow-hidden border border-gray-600">
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/*"
+              onChange={updateImage}
+              className="hidden"
+            />
+            <div 
+             onClick = {() =>inputRef.current?.click()}
+            className="opacity-0 group-hover:opacity-80 flex flex-col  items-center justify-center absolute bottom-0 right-0 border cursor-pointer transition-all border-dashed rounded-tl-2xl h-1/4 w-1/4 bg-slate-300">
+            <Pencil></Pencil>
+            <span className="text-sm">
+              modify
+            </span>
+            </div>
             <img
               className="object-cover w-full h-full "
               src={profileData?.avatar}
@@ -121,7 +155,7 @@ const Profile = () => {
             </span>
           </div>
         </div>
-         <BadgeViewer loanNumber={loan} bookNumber={24} years = {2} trustiness={40}></BadgeViewer>
+         <BadgeViewer loanNumber={12} bookNumber={1} years = {2} trustiness={40}></BadgeViewer>
         <div className="mt-4 w-full h-16">
           <div className="flex flex-col">
             <div className="flex items-center gap-3">
@@ -172,16 +206,16 @@ const Profile = () => {
             description={"numero di libri totali"}
           ></DataHolder>
           <DataHolder
-            data={booksStatData?.total_books_on_share ?? "dati mancanti"}
+            data={booksStatData?.total_books_on_share ?? "0"}
             description={"Shared Books"}
           ></DataHolder>
           <DataHolder
-            data={booksStatData?.total_read_books ?? "dati mancanti"}
+            data={booksStatData?.total_read_books ?? "0"}
             description={"Read Books"}
           ></DataHolder>
           <DataHolder
             data={
-              `${booksStatData?.reading_percentage_average}%` ?? "dati mancanti"
+              `${booksStatData?.reading_percentage_average}%` ?? "0"
             }
             description={"Average reading percentage"}
           ></DataHolder>

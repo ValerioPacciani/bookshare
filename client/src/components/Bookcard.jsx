@@ -1,4 +1,10 @@
-const Bookcard = ({ buttonIsActive,title, author, onRequestLoan, coverImage, isbn, size, mode, id }) => {
+import { useState } from "react";
+
+const Bookcard = ({title, author, onRequestLoan, coverImage, isbn, size, mode, id,locked }) => {
+
+  const[firstclick, setFirstClick] = useState(false) // questo mi serve perchè il valore di verita della loan proviene da un arrai nel nonno, senza forzare un altro fetch per riaggiornare i dati, la prima volta del click lo faccio in locale, il valore è gia cambiato nel db
+
+  console.log("il libro è utilizzabbile? ", locked)
   //console.log("Bookcard onrequestLona -> ", onRequestLoan);
   const isSmall = size === "small";
   // Mantengo esattamente le tue classi di grandezza originarie
@@ -32,11 +38,12 @@ const Bookcard = ({ buttonIsActive,title, author, onRequestLoan, coverImage, isb
         {mode === "request" && (
           <button
             onClick={ 
-              () => {if(!buttonIsActive) return; onRequestLoan(id)}}
-            className={`${!buttonIsActive ? "cursor-not-allowed" : "cursor-pointer"} w-full  flex items-center justify-center font-semibold rounded-md bg-indigo-600 text-white shadow transition-all duration-200 hover:bg-indigo-500 active:scale-[0.95] ${isSmall ? "py-1 text-[10px] mt-0.5" : "py-1.5 text-xs mt-1"
+              () => {if(locked) return; onRequestLoan(id),setFirstClick(true)}}
+              disabled={locked || firstclick}
+              className={`${locked || firstclick ? "cursor-not-allowed bg-gray-400 " : "cursor-pointer  bg-indigo-600 hover:bg-indigo-500"} w-full  flex items-center justify-center font-semibold rounded-md text-white shadow transition-all duration-200  active:scale-[0.95] ${isSmall ? "py-1 text-[10px] mt-0.5" : "py-1.5 text-xs mt-1"
               }`}
           >
-            {buttonIsActive ? "Ask" : "Lent"}
+            {!locked && !firstclick ? "Ask" : "Lent"}
           </button>
         )}
       </div>

@@ -35,7 +35,7 @@ const Map = () => {
   const [ready, setReady] = useState(false);
   const [radius, setRadius] = useState(parseInt(1000000));
   const [isActive,setIsActive] = useState(false);
-  const [isAlreadyRequested,setIsAlreadyRequested] = useState(false)
+  
 
 
 
@@ -47,31 +47,19 @@ const Map = () => {
       setActiveUser(aUser[0]);
       setSharedBooks(resp.data);
       setIsActive(prev => !prev);
-      //console.log("sharedBooks", sharedBooks);
+      console.log("sharedBooks",resp.data)
+      console.log("sharedBooks", sharedBooks);
     } catch (error) {
       console.log("errore nel fetch dei libri dell utente", id);
     }
   }
-
+  
   async function onRequestLoan(bookId) {
-    console.log("stato:",isAlreadyRequested)
-    if(isAlreadyRequested) return; //controllo se ho gia fatto la richiesta
     try {
       const resp = await axiosClient.post("api/loans/" + bookId)
-      console.log(resp.data)
-      setIsAlreadyRequested(true);
+      console.log(resp.data) 
     } catch (error) {
-      if(error.response) { //questa condizione serve per come gestisce gli errori axios, error.response esiste solo se la chiamata e arrivata e andata a "buon fine" ovvero se non c'è stato un errore di rete
-        const statusCode = error.response.status;
-        const message = error.response.data.message;
-
-        if(statusCode === 400 && message === "la Richiesta è gia presente") { //nal caso ho un duplicato
-         setIsAlreadyRequested(true)
-        }
-      
-      }
-    } finally {
-      setIsAlreadyRequested(false)
+      console.log(error.response.data.message)
     }
   }
 
@@ -166,7 +154,7 @@ const Map = () => {
             </Popup>
           </Marker>
         </MapContainer>
-        <BottomBar onClose= {() => setIsActive(prev => !prev)}onRequestLoan = {onRequestLoan} checkLoanCliked={isAlreadyRequested} sharedBooks = {sharedBooks} isActive = {isActive} activeUser= {activeUser}></BottomBar>
+        <BottomBar onClose= {() => setIsActive(prev => !prev)}onRequestLoan = {onRequestLoan} sharedBooks = {sharedBooks} isActive = {isActive} activeUser= {activeUser}></BottomBar>
       </div>
       
     );
