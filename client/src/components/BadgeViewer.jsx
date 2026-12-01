@@ -3,12 +3,12 @@
 import { useState } from "react"
 
 
-const TooltipBadge = ({badgetype,badgevalue,threshold,className}) => {
+const TooltipBadge = ({badgetype,badgevalue,threshold,className,level}) => {
     return (
         <div className={className}>
         <span>
             this Badge means that your {badgetype} {" "}
-            is over {threshold}
+            reached {threshold}
 
 
             

@@ -11,6 +11,16 @@ const loanSchema = new mongoose.Schema(
       required: true,
       default: false,
     },
+    senderDelivered: {
+      type: Boolean,
+      required : true,
+      default : false
+    },
+    recieverTaken: {
+      type: Boolean,
+      required : true,
+      default : false
+    },
 
     senderId: {
       type: mongoose.Schema.Types.ObjectId,

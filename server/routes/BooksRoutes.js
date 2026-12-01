@@ -24,7 +24,7 @@ BookRouter.post(
 ); //sui post avro anche l upload per gestire le immagini
 
 BookRouter.get("/stats",protectionMiddleware,controller.getBooksStatistics);
-
+BookRouter.get("/nearbybooks", protectionMiddleware, controller.getNearbyBooks);
 BookRouter.get("/near", protectionMiddleware, controller.getNearBooks);
 BookRouter.get(
   "/onShare/:id",

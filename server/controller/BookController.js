@@ -139,6 +139,45 @@ const getBooksOnShare = async (req, res) => {
 };
 
 //Endpoints for the geolcalization systems
+const getNearbyBooks = async (req,res) => {
+  try { 
+    const userId = req.user._id;
+    const user = await User.findById(userId);
+    const userLocation = user.location;
+
+    const lat = userLocation.coordinates[1];
+    const long = userLocation.coordinates[0];
+
+    const radius = req.query.radius;
+
+    const nearUsersResearch = await User.find({
+      _id: { $ne: userId }, //exclude the active_user
+      //this is the quesry we use to find a list of user that has these entryu in the db
+      location: {
+        $nearSphere: {
+          $geometry: {
+            type: "Point",
+            coordinates: [parseFloat(long), parseFloat(lat)], //rember is lon firs and lat after
+          },
+          $maxDistance: parseFloat(radius), //radius of the research 
+        },
+      },
+    });
+
+    const nearUserIds = nearUsersResearch.map((u) => u._id);
+     const nearBooksResearch = await Book.find({
+    isOnShare: true,
+    owner: { $in: nearUserIds, $ne: userId },
+    }).populate("owner", "username location"); 
+    return res.status(200).json(nearBooksResearch);
+
+  }catch (e) {
+    return res.status(500).json({message: "server error"})
+  }
+}
+
+
+
 
 const getNearBooks = async (req, res) => {
   try {
@@ -334,5 +373,6 @@ module.exports = {
   getNearBooks,
   getBooksOnShare,
   getCostants,
-  getBooksStatistics
+  getBooksStatistics,
+  getNearbyBooks
 };

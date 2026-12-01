@@ -83,8 +83,8 @@ const getLoansReceived = async (req, res) => {
     const loansRecievied = await Loan.find({
       ownerId,
     })
-      .populate("senderId", "name email ")
-      .populate("ownerId", "name email")
+      .populate("senderId", "name email display_name avatar ")
+      .populate("ownerId", "name email display_name avatar")
       .populate("bookId", "title author coverImage");
     //populate is a mongodb function that returns the fields of the specidied link, so for expample if i ha have bookID i can return the title
     //The json will be {senderId: {_id : "dad231dsa1d, name:"Mario", email: "maririorossi@test.com"}}
@@ -94,6 +94,36 @@ const getLoansReceived = async (req, res) => {
     return res.status(500).json({ Message: "Server Error" });
   }
 };
+
+const UpdateEnd = async (req,res) => {
+  try {
+    const userId = req.user._id
+    const loanId = req.params.id
+    const loan = await Loan.findById(loanId)
+    if(!loan) {
+      return res.status(400).json({message:"errore: loan id non presente"})
+    }
+    const isOwner = loan.ownerId.toString() === userId.toString();
+    const isSender = loan.senderId.toString() === userId.toString();
+
+    if(isOwner) {
+      loan.recieverTaken = true;
+    } else if (isSender) {
+      loan.senderDelivered = true;
+
+    } else
+    { return res.status(400).json({message:"nessun utente presenta loan"})}
+
+    const updatedLoan = await loan.save();
+
+    return res.status(200).json({message:"loan aggiornata!"})
+  } 
+    catch (e) {
+      return res.status(500).json({message:"server error"})
+    }
+
+
+}
 
 const updateLoanStatus = async (req, res) => {
   try {
@@ -242,5 +272,6 @@ module.exports = {
   deleteLoan,
   confirmLoan,
   UpdateMethod,
-  UpdateAddress
+  UpdateAddress,
+  UpdateEnd
 };

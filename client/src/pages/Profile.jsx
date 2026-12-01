@@ -59,6 +59,7 @@ function DataHolder({ data, description }) {
     <div className="flex flex-col items-center h-32 w-full border rounded-2xl border-gray-600  bg-pink-100">
       <div className="mt-2 p-1 font-bold text-slate-600">
         <span>{description}</span>
+        
       </div>
       <div className="mt-2 p-1 font-extrabold text-3xl text-slate-800">
         <span>{data}</span>
@@ -68,6 +69,28 @@ function DataHolder({ data, description }) {
 }
 
 const Profile = () => {
+
+
+  const [years, setYears] = useState();
+  //funzione per il calolo dei dati :
+  function calculateYear(isoString) { //isostring è il fomrmato presente in mogodb
+  const data = new Date(isoString);
+  const oggi = new Date();
+
+  let years = oggi.getFullYear() - data.getFullYear();
+
+  const differenzaMesi = oggi.getMonth() - data.getMonth();
+  if (
+    differenzaMesi < 0 ||
+    (differenzaMesi === 0 && oggi.getDate() < data.getDate())
+  ) {
+    years--;
+  }
+
+  return years;
+}
+
+
   const inputRef = useRef(null)
   const navigate = useNavigate();
   const [profileData, setProfileData] = useState({});
@@ -96,9 +119,16 @@ const Profile = () => {
       const resp = await axiosClient.get("/api/user/data");
       const bookStatResp = await axiosClient.get("api/books/stats");
 
+
+      
       setProfileData(resp.data);
-      console.log(bookStatResp.data);
+      const years = calculateYear(resp.data.createdAt)
+      setYears(years)
+      console.log("pp",resp.data);
+      console.log("book",bookStatResp.data);
       setBooksStatData(bookStatResp.data);
+
+      console.log("data",resp.data?.createdAt)
     } catch (e) {
       console.log("errore nel fetch dei dati dell user: ", e.message);
     }
@@ -111,9 +141,7 @@ const Profile = () => {
   console.log(profileData);
   console.log(booksStatData.number_of_categories);
   console.log("Valore telegram:", profileData?.exernal_link?.telegram);
-  //console.log("bookData : "+booksStatData.number_of_categories)
-  //console.log(Object.keys(booksStatData?.number_of_categories))
-  //console.log(profileData.avatar);
+  
 
   return (
     <div>
@@ -155,7 +183,7 @@ const Profile = () => {
             </span>
           </div>
         </div>
-         <BadgeViewer loanNumber={12} bookNumber={1} years = {2} trustiness={40}></BadgeViewer>
+         <BadgeViewer loanNumber={profileData?.loans_sended_completed} bookNumber={booksStatData?.total_books} years = {years} trustiness={profileData?.trust_index}></BadgeViewer>
         <div className="mt-4 w-full h-16">
           <div className="flex flex-col">
             <div className="flex items-center gap-3">

@@ -12,11 +12,12 @@ const Pending = () => {
   const fetchLoansDataRecieved = async () => {
     try {
       const loanResp = await axiosClient.get("api/loans/recevied");
-      console.log("Recieved", loanResp.data);
+      
       const dRec = loanResp.data.filter((loan) => loan.status !== "pending");
-
+      console.log("filtered Recieved", dRec);
       setRecievedLoans(dRec);
     } catch (e) {
+
       console.log(e.message);
     }
   };
@@ -30,7 +31,7 @@ const Pending = () => {
       const dSent = loanResp.data.filter((loan) => loan.status !== "pending");
 
       setSentLoans(dSent);
-      console.log("filtered", dSent);
+      console.log("filtered sent", dSent);
     } catch (e) {
       console.log(e.message);
     }
@@ -40,37 +41,52 @@ const Pending = () => {
     fetchLoansDataSend();
     fetchLoansDataRecieved();
   }, []);
-  return (
-    <div className="min-h-screen">
-      <Navbar></Navbar>
-      <div className="grid grid-cols-2 min-h-screen">
-        <div className=" flex flex-row border-r-4 min-h-screen flex-wrap border-black">
-          {sentLoans?.map((loan, index) => (
-            <LoanCard
-              Sender={loan?.senderId}
-              Reciever={loan?.ownerId}
-              Shipping={loan?.decided_shipping_method}
-              Book={loan.bookId?.title}
-            ></LoanCard>
-          ))}
-        </div>
-      
 
-      
-        <div className=" flex flex-row border-l-4 min-h-screen flex-wrap border-black">
-          {recievedLoans?.map((loan, index) => (
-            <LoanCard
-              Sender={loan?.senderId}
-              Reciever={loan?.ownerId}
-              Shipping={loan?.decided_shipping_method}
-              Book={loan.bookId?.title}
-            ></LoanCard>
-          ))}
-        
+
+  return (
+    
+    <div>
+      <Navbar></Navbar>
+      <div className="mt-12 h-full bg-slate-200 max-w-[95%] mx-auto p-6 flex flex-col items-center rounded-2xl border border-gray-800">
+      <div className="flex flex-col items-center justify-center gap-2">
+        <div className = "w-full flex flex-col items-center justify-center gap-4">
+          <span>
+            Pending Loans
+          </span>
+          {sentLoans.map((loan,index) => {
+            return(
+              <LoanCard 
+              sen = {true}
+              rec = {false}
+              key =  {index}
+              Sender = {loan.senderId}
+              Reciever = {loan.ownerId}
+              Book ={loan.bookId}
+              Shipping = {loan.decided_shipping_method}
+              id = {loan._id}/>
+            )
+          })}
+
+          {recievedLoans.map((loan,index) => {
+            return(
+              <LoanCard 
+              rec = {true}
+              sen = {false}
+              key =  {index}
+              Sender = {loan.senderId}
+              Reciever = {loan.ownerId}
+              Book ={loan.bookId}
+              Shipping = {loan.decided_shipping_method}
+              id = {loan._id}/>
+            )
+          })}
+
+
+        </div>
       </div>
-    </div>
-    </div>
-  );
-};
+  </div>
+  </div>
+  )
+}
 
 export default Pending;

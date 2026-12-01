@@ -18,6 +18,8 @@ const Requests = () => {
   const [sendDropArrow, rotateSendDropArrow] = useState(false);
 
 
+
+
   const [loanClicked,setLoanClicked] = useState(null)
   const [recieverLoanClicked,setRecieverLoanClicked] = useState(null)
  
@@ -116,6 +118,12 @@ const Requests = () => {
 
   async function updateLoanRequest(requestId, statusTo) {
     try {
+      if (statusTo === "refused") {
+       
+        const resp = await axiosClient.delete("api/loans/delete/" + requestId)
+     
+         setButtonClicked((prev) => !prev);
+      }
       const resp = await axiosClient.put("/api/loans/update/" + requestId, {
         status: statusTo,
       });
@@ -239,7 +247,7 @@ const Requests = () => {
                     onClick={() =>
                       updateLoanRequest(sendrequest._id, "refused")
                     }
-                    className="flex items-center pr-3 bg-red-400 border border-red-900 rounded-md p-1 text-sm font-light text-red-800"
+                    className="flex items-center pr-3 bg-red-400 border border-red-900 rounded-md p-1 text-sm font-light text-red-800 cursor-pointer hover:bg-red-600"
                   >
                     {" "}
                     <Trash2></Trash2>Delete
@@ -253,42 +261,6 @@ const Requests = () => {
           )}
         </div>
 
-        <div className="flex flex-col items-center justify-center gap-4">
-          <span className="mt-2 text-xl ">Deleted</span>
-
-          {sendRefused.length > 0 ? (
-            sendRefused.map((sendrefrequest) => (
-              <div
-                className=" relative w-[95%] p-2 m-1 bg-red-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center"
-                key={sendrefrequest._id}
-              >
-                <button
-                  onClick={() => handleCancelRequest(sendrefrequest._id)}
-                  className="absolute right-[1%] top-[0.5%]"
-                >
-                  <X className="w-5 h-5"></X>
-                </button>
-                <div>
-                  <p>To {sendrefrequest.ownerId.name} </p>
-                </div>
-
-                <div>
-                  <p>You Asked :"{sendrefrequest.bookId.title}"</p>
-                </div>
-                <div>
-                  <p>
-                    Deleted:{" "}
-                    {new Date(sendrefrequest.updatedAt).toLocaleDateString(
-                      "it-IT",
-                    )}
-                  </p>
-                </div>
-              </div>
-            ))
-          ) : (
-            <span>NO REQUEST DELETED YET</span>
-          )}
-        </div>
 
         <div className="flex flex-col items-center justify-center gap-4">
           <span className="mt-2 text-xl">Accepted</span>
@@ -427,7 +399,7 @@ const Requests = () => {
                         updateLoanRequest(increquest._id, "accepted");
                        
                       }}
-                      className="flex items-center pr-3 bg-green-400 border border-green-900 rounded-md p-1 text-sm text-green-800 font-light"
+                      className="flex items-center pr-3 bg-green-400 border border-green-900 rounded-md p-1 text-sm text-green-800 font-light cursor-pointer hover:bg-green-700"
                     >
                       <Check></Check>
                       Accept
@@ -436,7 +408,7 @@ const Requests = () => {
                       onClick={() =>
                         updateLoanRequest(increquest._id, "refused")
                       }
-                      className="flex items-center pr-3 bg-red-400 border border-red-900 rounded-md p-1 text-sm font-light text-red-800"
+                      className="flex items-center pr-3 bg-red-400 border border-red-900 rounded-md p-1 text-sm font-light text-red-800 cursor-pointer hover:bg-red-700"
                     >
                       {" "}
                       <Trash2></Trash2>Refuse
@@ -456,42 +428,7 @@ const Requests = () => {
                   ></RecieverModal>
           </div>
 
-          <div className="flex flex-col items-center justify-center gap-4">
-            <span className="mt-2 text-xl ">Refused</span>
-
-            {incomingRefused.length > 0 ? (
-              incomingRefused.map((refrequest) => (
-                <div
-                  className="relative p-2 m-1 bg-red-300 border rounded-2xl border-slate-900 grid grid-cols-4 justify-around items-center w-[95%]"
-                  key={refrequest._id}
-                >
-                  <button
-                    onClick={() => handleCancelRequestIncoming(refrequest._id)}
-                    className="absolute right-[1%] top-[0.5%]"
-                  >
-                    <X className="w-5 h-5"></X>
-                  </button>
-                  <div>
-                    <p>From {refrequest.senderId.name} </p>
-                  </div>
-
-                  <div>
-                    <p>The book :"{refrequest.bookId.title}"</p>
-                  </div>
-                  <div>
-                    <p>
-                      Deleted :
-                      {new Date(refrequest.updatedAt).toLocaleDateString(
-                        "it-IT",
-                      )}
-                    </p>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <span>NO REFUSED REQUESTS YET</span>
-            )}
-          </div>
+          
 
           <div className="flex flex-col items-center justify-center gap-4">
             <span className="mt-2 text-xl ">Accepted</span>
