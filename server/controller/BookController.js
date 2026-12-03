@@ -300,7 +300,8 @@ const getBooksStatistics = async(req,res) => {
     StatResponse.total_books = totalBooks[0]?.total
     StatResponse.total_books_on_share = totalBooksShared[0]?.total
     StatResponse.total_read_books = totalBooksRead[0]?.total
-    StatResponse.reading_percentage_average = AverageReadPercentage[0]?.average
+    const read_percentage = AverageReadPercentage[0]?.average
+    StatResponse.reading_percentage_average = Math.trunc(read_percentage * 100) / 100
    
       //FILTRI PER LE MAPPE 
 

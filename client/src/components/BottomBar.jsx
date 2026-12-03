@@ -33,7 +33,7 @@ return (
       style={{zIndex: 2000}}>
     <div className="flex flex-col  bg-gray-200">
 
-      <span className="m-1.5 p-1">{activeUser.display_name} has the following books in shares:</span>
+      <span className="m-1.5 p-1">{activeUser.display_name ? activeUser.display_name : activeUser.name} has the following books in shares:</span>
         <div className="flex flex-row gap-1">
           
      
@@ -48,7 +48,7 @@ return (
         <div className="flex">
           
           <Link to = {`user/${activeUser._id}`} >
-          <button className="bg-blue-300 border border-gray-500 rounded-md m-2 p-2 hover:bg-blue-500 hover:border-black">Go to {activeUser.display_name}'s profile</button>
+          <button className="bg-blue-300 border border-gray-500 rounded-md m-2 p-2 hover:bg-blue-500 hover:border-black">Go to {activeUser.display_name ? activeUser.display_name : activeUser.name} 's profile</button>
           </Link>
         </div>
 

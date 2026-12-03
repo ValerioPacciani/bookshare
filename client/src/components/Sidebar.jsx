@@ -18,7 +18,7 @@ const Sidebar = () => {
             </div>
        
          ) : (
-             <div className="w-36 gro h-screen bg-[rgb(188,171,121)] flex flex-col space-y-5 border-4 border-pink-100 rounded-xl">
+             <div className="w-36 min-h-screen self-stretch bg-[rgb(188,171,121)] flex flex-col space-y-5 border-4 border-pink-100 rounded-xl">
             <div>
             <button  onClick={() => setCollapse (true)} className=" flex items-center justify-center gap-2 text-md cursor-pointer mt-3 p-1 px-3 bg-pink-100 text-black rounded-md ml-2"> <ArrowLeftToLine/>collapse</button>
             </div>

@@ -13,6 +13,11 @@ import GenreCard from "../components/GenreCard";
 
 
 const Home = () => {
+  //refetch dei libri per l aggiornamento della copertina
+
+  const [refetch,setRefetch] = useState(false);
+
+
   const [books, setBooks] = useState([]); //la lista di libri posseduta dall utente, inizia come array vuoto
   const [loading, setLoading] = useState(true); //lo stato della pagina, setta a false quando ho finito di montare i componenti
   const [showmodal, setmodal] = useState(false);
@@ -150,7 +155,9 @@ const Home = () => {
   //funzione di aggiornamento dei libri, prende newbook da newbookmodal
   const handleBookAdded = (newBook) => {
     //l'use state di react in automatico gestisce, nel caso di una funzione di callback lo  stato precedente e lo invia come primo parametro
-    setBooks((prevBooks) => [...prevBooks, newBook]); //aggiorno con il nuovo libro ...array copia l'intero array 
+    setBooks((prevBooks) => [...prevBooks, newBook]); //aggiorno con il nuovo libro ...array copia l'intero array
+    setRefetch((prev) => !prev) 
+
     setmodal(false); // Chiude il modale solo a invio riuscito
   };
 
@@ -175,6 +182,22 @@ const Home = () => {
     fetchImage();
     
   }, []);
+
+  useEffect(() => {
+
+    const Refetch = async () => {
+      try {
+      const resp = await axiosClient.get("/api/books");
+      setBooks(resp.data);
+      }
+      catch (e) {
+        console.log(e.response.data.message) 
+
+      }
+    }
+
+    Refetch();
+  },[refetch])
   //console.log(books)
   //console.log(bookTypes);
   //console.log(bookGenres)
