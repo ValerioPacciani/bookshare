@@ -17,8 +17,10 @@ connectCloudinary();
 
 const app = express();
 
+
+
 //MIDDLEWARES GLOBALI --> OGNI RICHIESTA HTTP PASSA PER TUTTI I MIDDLEWARES ; POI VIENE SMISTATA
-app.use(cors()); //middleware per le richieste, necessario per  il frontand REACT
+app.use(cors( {allowedHeaders: ['Content-Type', 'Authorization']})); //middleware per le richieste, necessario per  il frontand REACT
 app.use(express.json()); //middleware per il parsing del body in  JSON
 
 //MIDDLEWARES PER LE ROTTE

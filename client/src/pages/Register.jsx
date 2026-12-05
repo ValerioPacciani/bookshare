@@ -10,6 +10,7 @@ import { TileLayer } from "react-leaflet/TileLayer";
 import { Marker } from "react-leaflet/Marker";
 import { Popup } from "react-leaflet/Popup";
 import { useMapEvents } from "react-leaflet/hooks";
+import axios from "axios";
 
 import "leaflet/dist/leaflet.css";
 
@@ -37,7 +38,7 @@ const Register = () => {
     const [comuni,setComuni] = useState([])
     const [comuneSelected, setComuneSelected] = useState("")
 
-   const [manualCoords,setManualCoords] = useState({lat:null,lng:null})
+   const [manualCoords,setManualCoords] = useState({lat:41.89193,lng:12.51133})
     
 
 
@@ -85,17 +86,18 @@ const Register = () => {
     
     const fetchComuni = async () => {
         try {
-            const comResp = await axiosClient.get("https://cudefacile.it/api/v1/comuni?q=" + searchQuery);
-            //console.log("tipo di comResp:",typeof(comResp.data.data));
-            //console.log("comuni:",comResp.data.data);
-            setComuni(comResp.data?.data);
+            const comResp = await axios.get("https://cudefacile.it/api/v1/comuni", {
+            params: { q: searchQuery }
+                });
+            setComuni(comResp.data?.data ?? []);
+    } catch (e) {
+        setComuni([]);
+        console.error(e.response?.data?.message || e.message);
+    }
 
 
 
-        } catch (e) {
-            setComuni([]);
-            console.log(e.response.data.message);
-        }
+       
     }
 
 
@@ -260,7 +262,7 @@ const Register = () => {
                                 else if (geoChoice ==="manual") {
                                     return(
                                     <div className="h-64 w-full bg-amber-50">
-                                        <MapContainer center={[44.037, 12.3355]} zoom={13} style={{ height: "100%", width: "100%" }}>
+                                        <MapContainer center={[41.89193, 12.51133]} zoom={13} style={{ height: "100%", width: "100%" }}>
                                             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
                                             <LocationEventHandler onClickCoords={setManualCoords} />

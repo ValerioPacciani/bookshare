@@ -1,4 +1,6 @@
 const User = require("../model/User.js");
+const Book = require("../model/Book.js");
+const mongoose = require("mongoose");
 
 const getUserLocation = async (req, res) => {
   try {
@@ -53,13 +55,140 @@ const updateTrustiness = async(req,res) => {
 
 }
 
+const getExternalUserBookStatistics = async(req,res) => {
+  try {
+    const transId = req.params.id;
+    console.log("transId",transId);
+    if (!transId) {
+      return res.status(404).json({message:"utente inesistente"})
+    }
+    const userId = new mongoose.Types.ObjectId(transId);
+    let StatResponse = { //oggetto che conterrà le statistiche, per la riposta al frontend
+          total_books : 0,
+          total_books_on_share: 0,
+          number_of_categories : {}, //una mappa del tipo nome_categoria : numero di libri che hanno quella categoria
+          number_of_genres : {},
+          reading_percentage_average : 0,
+          total_read_books : 0, 
+        }
+        //FILTRI STATISTICI PER NUMERI INTERI SEMPLICI
+        const totalBooks = await Book.aggregate([{
+          $match : {
+            owner : userId
+          }},
+          {$group :{
+            //ragruppo per owner, ovvero prendo ogni libro e per ogni record creo il campo total, che avra sommato ogni record preso
+            _id :"$owner", //necessario per la sintassi di group
+            total : {$sum: 1}
+    
+          }
+        
+        }])
+          const totalBooksShared = await Book.aggregate([{
+          $match : {
+            owner : userId,
+            isOnShare : true
+          }},
+          {$group :{
+            
+            _id :"$owner", 
+            total : {$sum: 1}
+    
+          }
+        
+        }])
+        const totalBooksRead = await Book.aggregate([{
+          $match : {
+            owner : userId,
+            read_percentage: 100
+          }},
+          {$group :{
+            
+            _id :"$owner", 
+            total : {$sum: 1}
+    
+          }
+        
+        }])
+    
+        const AverageReadPercentage = await Book.aggregate([
+          { $match : {
+            owner : userId,
+            read_percentage : {$ne : 0}
+          }},
+          { $group : {
+            _id : "$owner",
+            average : {$avg: "$read_percentage"}
+          }
+            }])
+    
+        StatResponse.total_books = totalBooks[0]?.total
+        StatResponse.total_books_on_share = totalBooksShared[0]?.total
+        StatResponse.total_read_books = totalBooksRead[0]?.total
+        const read_percentage = AverageReadPercentage[0]?.average
+        StatResponse.reading_percentage_average = Math.trunc(read_percentage * 100) / 100
+       
+          //FILTRI PER LE MAPPE 
+    
+        const GenresCount = await Book.aggregate([
+          {$match :{
+            owner: userId
+          }},
+          {$group : {
+            _id : "$book_type",
+            total : {$sum : 1 }
+          }
+    
+          }
+        ])
+    
+        const CategoriesCount = await Book.aggregate([
+          {$match :{
+            owner: userId
+          }},
+          {
+            //scompatta l'array di categorie in modo che ognuno possa entrare una sola volta nell _id
+            $unwind: "$categories"
+          },
+          {$group : {
+            _id : "$categories",
+            total : {$sum : 1 }
+          }
+    
+          }
+        ])
+    StatResponse.number_of_categories = CategoriesCount;
+    StatResponse.number_of_genres = GenresCount;
+    return (res.status(200).json(StatResponse))
+  }
+  catch (e) {
+    console.error("ERRORE STATISTICHE:", e.message)
+    return res.status(500).json({message: "errore server"})
+  }
+}
+
 const getExternalUserData = async(req,res) => {
   try{  
     const userId = req.params.id;
     if (!userId) {
       return res.status(404).json({message:"utente inesistente"})
     }
-    const user = await User.findById(userId);
+    const user = await User.findById(userId).select("-password");
+    //sezioni bookData
+
+    let StatResponse = { //oggetto che conterrà le statistiche, per la riposta al frontend
+      total_books : 0,
+      total_books_on_share: 0,
+      number_of_categories : {}, //una mappa del tipo nome_categoria : numero di libri che hanno quella categoria
+      number_of_genres : {},
+      reading_percentage_average : 0,
+      total_read_books : 0, 
+    }
+
+
+
+    
+
     console.log(user)
     return res.status(200).json(user);
 
@@ -75,7 +204,7 @@ const getExternalUserData = async(req,res) => {
 const updateGenresImages = async(req,res) => {
   try {
     const UserId = req.user._id;
-      if (!userId) {
+      if (!UserId) {
         return res.status(404).json({message:"utente inesistente"})
       }
     const genre = req.params.genre
@@ -223,5 +352,6 @@ module.exports = {
   updateProfileSettings,
   updateTrustiness,
   RetrieveSettings,
-  updateProfileData
+  updateProfileData,
+  getExternalUserBookStatistics
 };

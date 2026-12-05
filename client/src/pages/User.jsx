@@ -2,9 +2,52 @@ import { useParams } from "react-router-dom"
 import Navbar from "../components/Navbar";
 import axiosClient from "../api/axiosConfig";
 import { useEffect, useState } from "react";
+import BadgeViewer from "../components/BadgeViewer";
 import {ResponsiveContainer,Pie,PieChart,Cell, Legend, Tooltip} from "recharts"
 import Bookcard from "../components/Bookcard"
+
+
+
+const COLORS = [
+  "#36A2EB", // Blu
+  "#FF6384", // Rosso
+  "#FFCE56", // Giallo
+  "#4BC0C0", // Verde acqua
+  "#9966FF", // Viola
+  "#FF9F40", // Arancione
+  "#C7C7C7", // Grigio chiaro
+  "#5366FF", // Blu scuro
+  "#FF63FF", // Magenta
+  "#2ECC71", // Verde smeraldo
+  "#E74C3C", // Corallo / Rosso scuro
+  "#3498DB", // Celeste
+  "#9B59B6", // Lilla
+  "#F1C40F", // Oro / Giallo scuro
+  "#1ABC9C", // Turchese
+  "#E67E22", // Carota
+  "#95A5A6", // Grigio ardesia
+  "#34495E", // Blu notte
+  "#D35400", // Zucca
+  "#27AE60", // Verde foresta
+];
+const GENRESCOLORS = [
+  "#9B59B6", // Lilla
+  "#F1C40F", // Oro / Giallo scuro
+  "#1ABC9C", // Turchese
+  "#E67E22", // Carota
+  "#95A5A6", // Grigio ardesia
+  "#34495E", // Blu notte
+  "#D35400", // Zucca
+  "#27AE60", // Verde foresta
+  "#E74C3C", // Corallo / Rosso scuro
+  "#3498DB", // Celeste
+];
+
+
+
+
 // CARD GRAFICA
+
 function DataHolder ({data, description}) {
   return (
     <div className="flex flex-col items-center h-32 w-full border rounded-2xl border-gray-600  bg-pink-100">
@@ -21,6 +64,8 @@ function DataHolder ({data, description}) {
 const User = () => {
 
     const [profileData,setProfileData] = useState({})
+    const [booksStatData,setBooksStatData] = useState({})
+    const [years,setYears] = useState(0);
     const [LoadComplete,setLoadComplete] = useState(false)
     const [sharedBookLoadComplete,setSharedBooksLoadComplete] = useState(false)
     const [sharedBook,setSharedBook] = useState({})
@@ -41,13 +86,37 @@ const User = () => {
         }
     }
 
+  function calculateYear(isoString) { //isostring è il fomrmato presente in mogodb
+  const data = new Date(isoString);
+  const oggi = new Date();
+
+  let years = oggi.getFullYear() - data.getFullYear();
+
+  const differenzaMesi = oggi.getMonth() - data.getMonth();
+  if (
+    differenzaMesi < 0 ||
+    (differenzaMesi === 0 && oggi.getDate() < data.getDate())
+  ) {
+    years--;
+  }
+
+  return years;
+}
+
     const fetchUserData = async() => { //TODO mettere il controllo di scaricare (o restituire nel backend, Solo i dati che l utente ha scelto di condividere)
         try  {
         const userdataResp = await axiosClient.get("/api/user/external/data/" +id);
+        const booksResp = await axiosClient.get("/api/user/externalbook/" + id);
+        console.log("booksResp",booksResp.data)
         setProfileData(userdataResp.data)
+        setBooksStatData(booksResp.data)
+        console.log("profileData",userdataResp.data)
+        const years = calculateYear(userdataResp.data.createdAt)
+        setYears(years)
+        
 
         } catch(e) {
-            console.log(e.message)
+            console.log(e.response?.data?.message || e.message)
         }
         finally{ 
             setLoadComplete(true)
@@ -74,7 +143,7 @@ const User = () => {
         
         <div>
       <Navbar></Navbar>
-      <div className="mt-12 h-screen bg-slate-200 max-w-7xl mx-auto p-6 flex flex-col items-center rounded-2xl border border-gray-800">
+      <div className="mt-12 h-full bg-slate-200 max-w-7xl mx-auto p-6 flex flex-col items-center rounded-2xl border border-gray-800">
         <div className="grid grid-cols-2 gap-2">
         <div className="col-1 m-4 w-48 h-48 bg-amber-500 rounded-2xl overflow-hidden border border-gray-600">
           <img className="object-cover w-full h-full "  
@@ -97,11 +166,14 @@ const User = () => {
            
           </div>
         </div>
-        <div className="mt-4 w-full h-16">
-          badges
-        </div>
-        <div className="grid grid-cols-4  gap-4 w-full">
 
+        
+        <BadgeViewer bookNumber = {booksStatData?.total_books} loanNumber = {profileData?.loans_recieved_completed} years = {years} trustiness = {profileData?.trust_index} />
+        
+        
+        <div className="grid grid-cols-4 mt-4 gap-4 w-full">
+
+        
           {/* prima riga Loans */}
           <DataHolder data = {profileData?.loans_recieved ?? "dati mancanti"} description = "Richieste ricevute:">
           </DataHolder>
@@ -119,20 +191,86 @@ const User = () => {
           </DataHolder>
 
           {/* seconda riga, statistiche */}
-          <DataHolder data = {"dati mancanti" } description={"numero di libri totali"}>
-
-          </DataHolder>
-          <DataHolder data = {  "dati mancanti" } description={"Shared Books"}>
-
-          </DataHolder>
-          <DataHolder data = {  "dati mancanti" } description={"Read Books"}>
-
-          </DataHolder>
-          <DataHolder data = { "dati mancanti" } description={"Average reading percentage"}>
-
-          </DataHolder>
-
-
+          <DataHolder
+            data={booksStatData?.total_books ?? "dati mancanti"}
+            description={"numero di libri totali"}
+          ></DataHolder>
+          <DataHolder
+            data={booksStatData?.total_books_on_share ?? "0"}
+            description={"Shared Books"}
+          ></DataHolder>
+          <DataHolder
+            data={booksStatData?.total_read_books ?? "0"}
+            description={"Read Books"}
+          ></DataHolder>
+          <DataHolder
+            data={
+              `${booksStatData?.reading_percentage_average}%` ?? "0"
+            }
+            description={"Average reading percentage"}
+          ></DataHolder>
+              <div className="h-86 col-span-2 flex flex-col justify-center items-center border border-black rounded-2xl mt-3">
+                          <span className="font-bold text-2xl text-gray-800">
+                            Distribution of books by categories
+                          </span>
+                          <div className="flex-1 w-full min-h-0 ">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <PieChart>
+                                <Pie
+                                  data={booksStatData?.number_of_categories}
+                                  cx="50%" // Centro
+                                  cy="50%"
+                                  dataKey="total"
+                                  nameKey="_id"
+                                  innerRadius={50} // Se metti 0 è una torta piena,
+                                  outerRadius={100} // Grandezza della torta
+                                  paddingAngle={4} // Spazio tra una fetta e l'altra
+                                >
+                                  {booksStatData?.number_of_categories?.map(
+                                    (entry, index) => (
+                                      <Cell
+                                        key={`cell-${index}`}
+                                        fill={COLORS[index % COLORS.length]}
+                                      />
+                                    ),
+                                  )}
+                                  <Legend></Legend>
+                                  <Tooltip></Tooltip>
+                                </Pie>
+                              </PieChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+              <div className="h-86 col-span-2 flex flex-col justify-center items-center border border-black rounded-2xl mt-3">
+                          <span className="font-bold text-2xl text-gray-800">
+                            Distribution of books by genre
+                          </span>
+                          <div className="flex-1 w-full min-h-0 ">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <PieChart>
+                                <Pie
+                                  data={booksStatData?.number_of_genres}
+                                  cx="50%" // Centro
+                                  cy="50%"
+                                  dataKey="total"
+                                  nameKey="_id"
+                                  innerRadius={50} // Se metti 0 è una torta piena,
+                                  outerRadius={100} // Grandezza della torta
+                                  paddingAngle={4} // Spazio tra una fetta e l'altra (
+                                >
+                                  {booksStatData?.number_of_genres?.map((entry, index) => (
+                                    <Cell
+                                      key={`cell-${index}`}
+                                      fill={GENRESCOLORS[index % COLORS.length]}
+                                    />
+                                  ))}
+                                  <Legend></Legend>
+                                  <Tooltip></Tooltip>
+                                </Pie>
+                              </PieChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
        
         {/*Informazioni Personali */}
          <div className="flex flex-row w-full mt-16 justify-around">

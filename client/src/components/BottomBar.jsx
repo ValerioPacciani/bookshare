@@ -34,7 +34,7 @@ return (
     <div className="flex flex-col  bg-gray-200">
 
       <span className="m-1.5 p-1">{activeUser.display_name ? activeUser.display_name : activeUser.name} has the following books in shares:</span>
-        <div className="flex flex-row gap-1">
+        <div className="gap-1 w-full overflow-x-auto">
           
      
           <div className="flex gap-3">

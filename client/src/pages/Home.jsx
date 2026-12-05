@@ -130,16 +130,7 @@ const Home = () => {
               </div>
             </div>
           )
-          case "genreshelves":
-            return(
-              <div className="flex gap-8 flex-wrap">
-                {[...genresToDisplay].map((genre) => ( //il ... è per trasforamre un set in un array
-                  <GenreCard key = {genre} image = {displayImage} genre = {genre} booksByGenre = {booksByGenre.get(genre)}>hello</GenreCard>
-                ))}
-                
-                
-              </div>
-            );
+         
     }
   }
 
@@ -242,7 +233,7 @@ const Home = () => {
             <button onClick = {() => setViewType("grid")}className="flex gap-2 border-slate-500 bg-slate-200 border p-2 rounded-md hover:bg-slate-400  hover:border-slate-600 cursor-pointer"> <LayoutGrid/>Griglia </button>
             <button onClick = {() => setViewType("list")}className="flex gap-2 border-slate-500 bg-slate-200 border p-2 rounded-md hover:bg-slate-400  hover:border-slate-600 cursor-pointer"> <ListChevronsUpDown></ListChevronsUpDown> Elenco </button>
             <button onClick = {() => setViewType("typeshelves")} title ="pass to the shelves view, it uses types or genres to load the books" className="p-2  flex gap-2 border-slate-500 bg-slate-200 border rounded-md hover:bg-slate-400  hover:border-slate-600 cursor-pointer"> <ShelvingUnit /> Type view</button>
-            <button onClick = {() => setViewType("genreshelves")} title ="pass to the shelves view, it uses types or genres to load the books" className="p-2  flex gap-2 border-slate-500 bg-slate-200 border rounded-md hover:bg-slate-400  hover:border-slate-600 cursor-pointer"> <LibraryBig></LibraryBig> Genres view</button>
+        
           </div>
            
           </div>

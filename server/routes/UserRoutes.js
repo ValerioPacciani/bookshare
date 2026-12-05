@@ -10,7 +10,7 @@ userRouter.get("/external/data/:id",protectionMiddleware,controller.getExternalU
 
 userRouter.get("/genres_images",protectionMiddleware,controller.getGenreImage)
 userRouter.get("/retrieve_pref",protectionMiddleware,controller.RetrieveSettings)
-
+userRouter.get("/externalbook/:id",protectionMiddleware,controller.getExternalUserBookStatistics)
 userRouter.post("/genres_images/:genre",protectionMiddleware,imagesMiddleware.single("genre_image"),controller.updateGenresImages)
 userRouter.put("/update",protectionMiddleware,imagesMiddleware.single("avatar_image"),controller.updateProfileData)
 userRouter.put("/profile_visibility",protectionMiddleware, controller.updateProfileSettings)
