@@ -311,8 +311,27 @@ const updateProfileData = async(req,res) => {
       return res.status(404).json({message:"utente inesistente"})
     }
     try {
-        const { name } = req.body;
+        const { name,surname,display_name } = req.body;
+        const external_links = req.body.external_links;
+        const {facebook,telegram,instagram,whatsapp} = external_links
+        console.log("body", req.body)
     
+        //controllo se esistono, se non esistono devo prendere quelli gia presenti
+        const fieldsToUpdate = { external_links :{}}
+        if (name !== undefined) fieldsToUpdate.name = name;
+        if (surname !== undefined) fieldsToUpdate.surname = surname;
+        if (display_name !== undefined) fieldsToUpdate.display_name = display_name;
+
+        
+        console.log ("toupdate",fieldsToUpdate)
+
+        if (facebook !== undefined) fieldsToUpdate.external_links.facebook = facebook;
+        if (instagram !== undefined) fieldsToUpdate.external_links.instagram = instagram;
+        if (telegram !== undefined) fieldsToUpdate.external_links.telegram = telegram;
+        if (whatsapp !== undefined) fieldsToUpdate.external_links.whatsapp= whatsapp;
+
+        
+
         let avatar_image = "";
         if (req.file) {
           avatar_image = req.file.path;
@@ -327,12 +346,12 @@ const updateProfileData = async(req,res) => {
 
         }
         const updatedProfile = await User.findByIdAndUpdate(userId, {
-          name : name,
-        })
-         return res.status(200).json({message :"dati utente aggiornati"})
+          $set : fieldsToUpdate},
+      {new : true})
+         return res.status(200).json({message :"dati utente aggiornati",updatedUser:updatedProfile})
 
     } catch (e) {
-      return res.status(500).json({message:"server error"})
+      return res.status(500).json({message:"server error",error : e.message})
     }
 
   

@@ -172,8 +172,8 @@ const User = () => {
         
         
         <div className="grid grid-cols-4 mt-4 gap-4 w-full">
-
-        
+        {profileData?.profile_visibility?.loans && (
+          <>
           {/* prima riga Loans */}
           <DataHolder data = {profileData?.loans_recieved ?? "dati mancanti"} description = "Richieste ricevute:">
           </DataHolder>
@@ -189,7 +189,10 @@ const User = () => {
           <DataHolder data = {profileData?.loans_sended_completed ?? "dati mancanti"} description = "Richieste mandate e confermate:">
           
           </DataHolder>
-
+          </>
+        )}
+        {profileData?.profile_visibility?.books && (
+        <>
           {/* seconda riga, statistiche */}
           <DataHolder
             data={booksStatData?.total_books ?? "dati mancanti"}
@@ -271,7 +274,10 @@ const User = () => {
                             </ResponsiveContainer>
                           </div>
                         </div>
-       
+                        </>
+        )}
+       {profileData?.profile_visibility?.external_links && (
+        <>
         {/*Informazioni Personali */}
          <div className="flex flex-row w-full mt-16 justify-around">
                   <a 
@@ -330,10 +336,20 @@ const User = () => {
             
 
         </div>
+        </>
+       )}
 
+
+      
         
               
     </div>
+    {!profileData?.profile_visibility?.books && !(profileData?.profile_visibility?.external_links) && !(profileData?.profile_visibility?.loans) && (
+        <span className ="w-full font-bold text-4xl text-gray-800">
+          The user has chosen to not share any information about his profile, please contact him directly to get more information
+        </span>
+      
+      )}
     </div> 
 </div>
     

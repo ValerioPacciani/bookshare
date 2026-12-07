@@ -89,7 +89,6 @@ const userSchema = new mongoose.Schema(
     },
     //gestione del profilo e delle impostazioni di visibilità, tutto a falso , tranne l'email
     profile_visibility: {
-      bio: {type:Boolean , default:false}, //dati personali (nome, cognome,imagggine del profilo etc...)
       loans : {type:Boolean,default:false}, //dati dei prestiti (richieste accettate o mandate etc..)
       books : {type:Boolean,default: false}, //statistiche dei libri (letti, non letti, tipi etc...)
       external_links: {type:Boolean,default:false} //connessioni aggiuntive

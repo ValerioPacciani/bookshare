@@ -9,23 +9,34 @@ const Settings = () => {
 
 
 //impostazioni profilo
-const [isCheckedBio,setIsCheckedBio] = useState() //da cambiare con i valori di verita provienti dal database
+
 const [isCheckedBooks,setIsCheckedBooks] = useState()
 const [isCheckedLoans,setIsCheckedLoans] = useState()
 const [isCheckedExternalLinks,setIsCheckedExternalLinks] = useState()
 
 const [userData,setUserData] = useState(null);
 
-const ProfilePictureRef = useRef(null);
+const [formCurrentValues,setformCurrentValues] = useState({
+    name : "",
+    surname :"",
+    display_name :"",
 
-//simuliamo il click del input anche se viene clickato quello sopra
-const HandleClickAvatarInput = () => {
-    ProfilePictureRef.current.click();
-}
+    external_links : {
+        facebook : "",
+        instagram : "",
+        telegram :"",
+        whatsapp:"",
+
+    },
+})
+
+
+
+
+
+
 //Dati DELLA VISIBILITà del profilo
-const handleCheckboxChangeBio = (e) => {
-    setIsCheckedBio(e.target.checked)
-}
+
 const handleCheckboxChangeBooks = (e) => {
     setIsCheckedBooks(e.target.checked)
 }
@@ -39,15 +50,16 @@ const handleCheckboxChangeExternalLinks = (e) => {
 //PROFILO
 const handleInput = (e) => {
     const {name, value} = e.target //prendo dinamicamente tutti gli input
-    setUserData(prev => ({
+    setformCurrentValues(prev => ({
         ...prev,
         [name] : value //li inserisco nella struttura che gia ho 
     }))
 }
 //LINKS 
+//TODO perchè non funziona?
 const handleLinksInput = (e) => {
     const {name,value} = e.target
-    setUserData(prev => ({
+    setformCurrentValues(prev => ({
         ...prev,
         external_links : { //Stesso concetto di prima ma è nested ,quindi devo applicare lo spread due volte
             ...prev.external_links,
@@ -78,7 +90,7 @@ const retrievePreferences = async() => {
         const visibility = pref.data.Upref.profile_visibility
 
       // Aggiorniamo i singoli stati dei checkbox con i valori del DB
-      setIsCheckedBio(visibility.bio ?? false)
+      
       setIsCheckedBooks(visibility.books ?? false)
       setIsCheckedExternalLinks(visibility.external_links ?? false)
       setIsCheckedLoans(visibility.loans ?? false)
@@ -93,14 +105,24 @@ const retrievePreferences = async() => {
 //invio i dati delle modifiche al db (dati del profilo)
 
 const HandleProfileDataModification = async() => {
-   
-   console.log("hehe")
+    try {
+        const values = formCurrentValues
+        
+        const resp = await axiosClient.put("/api/user/update", formCurrentValues)
+        console.log(resp.data)
+        console.log("payload",values)
+        alert("data updated!");
+
+    } catch (e) {
+        console.log(e.response?.data?.message || e.message)
+    }
+  
 }
 
 //salvo i dati delle preferenze e le mando al db
 const HandleSavePreferences = async() => {
     const prefMap = {
-        bio: isCheckedBio,
+       
         loans : isCheckedLoans,
         books : isCheckedBooks,
         external_links : isCheckedExternalLinks
@@ -108,7 +130,7 @@ const HandleSavePreferences = async() => {
         try {
             // Mandi la mappa al database con Axios
             await axiosClient.put('/api/user/profile_visibility', prefMap);
-            console.log("Preferenze salvate con successo!");
+            alert("preferences updated!");
             } catch (error) {
                 console.error("Errore nel salvataggio", error);
     }
@@ -151,7 +173,7 @@ return (
                         Name
                     </span>
                     <input
-                    type="text" name="name" id="name" placeholder={userData?.name} onChange={handleInput}>
+                    type="text" name="name" id="name" value = {formCurrentValues.name} placeholder={userData?.name || "none" } onChange={handleInput}>
                     </input>
                 </div>
 
@@ -160,51 +182,30 @@ return (
                         Surname
                     </span>
                     <input
-                    type="text" name="surname" id="surname" placeholder={userData?.surname} onChange={handleInput}>
+                    type="text" name="surname" id="surname" value = {formCurrentValues.surname} placeholder={userData?.surname || "none"} onChange={handleInput}>
                     </input>
                 </div>
 
 
-                <div className="flex flex-col p-2 m-1 ">
-                    <span>
-                       Email
-                    </span>
-                    <input
-                    type="email" name="email" id="email" placeholder={userData?.email} onChange={handleInput}>
-                    </input>
-                </div>
+                
 
                      <div className="flex flex-col p-2 m-1 ">
                     <span>
                        Username
                     </span>
                     <input
-                    type="text" name="display_name" id="display_name" placeholder={userData?.diplay_name} onChange={handleInput}>
+                    type="text" name="display_name" id="display_name" value = {formCurrentValues.display_name} placeholder={userData?.diplay_name || "none"} onChange={handleInput}>
                     </input>
-                </div> 
-
-            <div className="flex flex-col  p-2 m-1">
-                    <span>
-                       Profile Image
-                    </span>
-                    <input
-                    ref={ProfilePictureRef}
-                    className="hidden"
-                    type="file" name="display_name" id="diplay_name" placeholder="Enter username">
-                    </input>
-                    <div className="h-12 w-72 border-dashed border-2 border-blue-400 rounded-2xl"
-                    onClick={HandleClickAvatarInput}>
-
-                    </div>
                 </div> 
 
                 <div className="pl-2 mt-4">
-                            <button className="flex felx-row items-center justify-center w-20 h-8 p-3 m-1 bg-gray-300 hover:bg-gray-100 rounded-2xl border border-gray-800 hover:border-gray-400"
-                                onClick= {HandleProfileDataModification}>
+                            <button className=" cursor-pointer flex felx-row items-center justify-center w-20 h-8 p-3 m-1 bg-gray-300 hover:bg-gray-100 rounded-2xl border border-gray-800 hover:border-gray-400"
+                                onClick={() => HandleProfileDataModification()}
+                                
+                                >
                                 <p>Update </p>
                             </button>
                         </div>
-
 
                 </div>
             </div>
@@ -232,7 +233,7 @@ return (
                     </span>
                     <input
                     onChange={handleLinksInput}
-                    type="text" name="name" id="name" placeholder={userData?.external_links.facebook}>
+                    type="text" name="facebook" id="facebook" value = {formCurrentValues.external_links.facebook} placeholder={userData?.external_links.facebook || "none"}>
                     </input>
                 </div>
 
@@ -242,7 +243,7 @@ return (
                     </span>
                     <input
                     onChange={handleLinksInput}
-                    type="text" name="surname" id="surname" placeholder={userData?.external_links.instagram}>
+                    type="text" name="instagram" id="instagram" value = {formCurrentValues.external_links.instagram} placeholder={userData?.external_links.instagram || "none"}>
                     </input>
                 </div>
 
@@ -253,7 +254,7 @@ return (
                     </span>
                     <input
                     onChange={handleLinksInput}
-                    type="email" name="email" id="email" placeholder={userData?.external_links.telegram}>
+                    type="email" name="telegram" id="telegram" value = {formCurrentValues.external_links.telegram} placeholder={userData?.external_links.telegram || "none"}>
                     </input>
                 </div>
 
@@ -263,13 +264,13 @@ return (
                     </span>
                     <input
                     onChange={handleLinksInput}
-                    type="text" name="display_name" id="diplay_name" placeholder={userData?.external_links.whatsapp}>
+                    type="text" name="whatsapp" id="whatsapp"  value = {formCurrentValues.external_links.whatsapp} placeholder={userData?.external_links.whatsapp || "none"}>
                     </input>
                 </div> 
 
                     <div className="pl-2 mt-4">
-                            <button className="flex felx-row items-center justify-center w-20 h-8 p-3 m-1 bg-gray-300 hover:bg-gray-100 rounded-2xl border border-gray-800 hover:border-gray-400"
-                                >
+                            <button className=" cursor-pointer flex felx-row items-center justify-center w-20 h-8 p-3 m-1 bg-gray-300 hover:bg-gray-100 rounded-2xl border border-gray-800 hover:border-gray-400"
+                                 onClick = {() =>  HandleProfileDataModification()}>
                                 <p>Update </p>
                             </button>
                         </div>
@@ -301,18 +302,7 @@ return (
                 </p>
                     </div>
                     <div className="flex-col flex min-w-62">
-                        <div className="flex-row flex items-center p-3 m-1">
-                            <input
-                                type="checkbox"
-                                checked = {isCheckedBio}
-                                onChange={handleCheckboxChangeBio}
-                                className="w-5 h-5">
-
-                            </input>
-                                <span className="p-2">
-                                    Allow bio data
-                                </span>
-                        </div>
+                        
                         <div className="flex-row flex items-center p-3 m-1">
                             <input
                                 type="checkbox"
@@ -353,7 +343,7 @@ return (
                         </div>
 
                         <div className="pl-2 mt-4">
-                            <button className="flex felx-row items-center justify-center w-20 h-8 p-3 m-1 bg-gray-300 hover:bg-gray-100 rounded-2xl border border-gray-800 hover:border-gray-400"
+                            <button className=" cursor-pointer flex felx-row items-center justify-center w-20 h-8 p-3 m-1 bg-gray-300 hover:bg-gray-100 rounded-2xl border border-gray-800 hover:border-gray-400"
                                 onClick= {HandleSavePreferences}>
                                 <p>Update </p>
                             </button>

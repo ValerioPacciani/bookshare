@@ -104,6 +104,7 @@ const Profile = () => {
     }
     const formData = new FormData();
     formData.append("avatar_image", avatar_image);
+    
     try {
       const updateImage = await axiosClient.put("/api/user/update",formData)
       return (updateImage.data)

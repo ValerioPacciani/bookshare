@@ -10,9 +10,10 @@ import { useEffect,useRef } from "react";
 import axiosClient from "../api/axiosConfig";
 import Bookcard from "../components/Bookcard";
 import Navbar from "../components/Navbar";
-import { divIcon } from "leaflet";
+import { divIcon} from "leaflet";
+
 import BottomBar from "../components/BottomBar";
-import {Search} from "lucide-react"
+import {Search,DraftingCompass} from "lucide-react"
 
 var greenIcon = new L.Icon({
   iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
@@ -23,7 +24,14 @@ var greenIcon = new L.Icon({
   shadowSize: [41, 41]
 });
 
-
+const RadiusPossibilities = [
+  {text : "5 Km", value : 5000},
+  {text : "10 Km", value : 10000},
+  {text : "20 Km", value : 20000},
+  {text : "50 Km", value : 50000},
+  {text : "100 Km", value : 100000},
+  {text : "500 Km", value : 500000}
+]
 
 
 
@@ -38,9 +46,11 @@ const Map = () => {
   const [activeUser, setActiveUser] = useState(null);
   const [sharedBooks, setSharedBooks] = useState([]);
   const [ready, setReady] = useState(false);
-  const [radius, setRadius] = useState(parseInt(1000000));
+  
   const [isActive,setIsActive] = useState(false);
   
+
+
 
   //Stati per la barra di ricerca:
 
@@ -48,7 +58,9 @@ const Map = () => {
   const[nearbyBooks,setNearbyBooks] = useState([]); //libri vicini, fetcho all inizio
   const[filtBooks,setFiltBooks] = useState([]);
   
-
+  // raggio
+  const [radius, setRadius] = useState(1000);
+  const [radiusChoice, openRadiusChoice] = useState(true);
 
   async function fetchNearbyBooks() {
     try {
@@ -111,6 +123,14 @@ const Map = () => {
   }
 }
 
+//gestione del raggio:
+const handleRadiusChange = (inputRadius) => {
+  setRadius(inputRadius)
+  openRadiusChoice((prev) => !prev)
+
+  console.log(radius);
+
+}
 
 
   async function fetchUserLocation() {
@@ -144,7 +164,7 @@ const Map = () => {
     fetchNearbyBooks();
     fetchUserLocation();
     fetchNearUsers();
-  }, []);
+  }, [radius]);
   useEffect(() => {
     searchBooks();
   }, [searchInput]);
@@ -217,7 +237,7 @@ const Map = () => {
           
         </MapContainer>
   
-       <div className="absolute top-0 border-2 border-black left-1/2 gap-2 -translate-x-1/2 rounded-xl h-8 mt-2 bg-white flex flex-row z-1000 items-center justify-center">
+  <div className="absolute top-0 border-2 border-black left-1/2 gap-2 -translate-x-1/2 rounded-xl h-10 mt-2 bg-white flex flex-row z-1000 items-center justify-center">
   <Search className="h-5 w-5 text-slate-500" />
   <input
     onChange={(e) => setSearchInput(e.target.value)}
@@ -225,7 +245,7 @@ const Map = () => {
     placeholder="Search"
     className="appearance-none outline-none"
   />
-
+    
     {!searchInput === ""> 0 && (
       <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-full flex flex-col bg-gray-100 border-black border-2 rounded-xl overflow-hidden">
         {filtBooks.map((book) => (
@@ -237,6 +257,31 @@ const Map = () => {
       ))}
     </div>  
   )}
+
+
+  <div className="absolute top-0 -right-4  ">
+  <div
+  onClick = {() => openRadiusChoice((prev) => !prev)}
+   className="cursor-pointer absolute w-10 h-10 flex items-center justify-center row-span-1 bg-white border-2 rounded-xl border-black">
+    <DraftingCompass className="text-gray-800">
+
+    </DraftingCompass>
+
+  </div>
+  {!radiusChoice && (
+    <div className="cursor-pointer top-12 -right-14 absolute  flex flex-col items-center justify-center bg-white border rounded-xl overflow-hidden border-black">
+    {RadiusPossibilities.map((rad) => (
+    <div 
+    onClick = {()=> handleRadiusChange(rad.value)}
+    
+    key = {rad.value} className="hover:bg-gray-400 w-full px-1 py-0.5 rounded whitespace-nowrap">
+      {rad.text}
+    </div>))}
+    
+    </div>
+  )}
+
+</div>
 </div>
         </div>
             
