@@ -15,7 +15,8 @@ userRouter.post("/genres_images/:genre",protectionMiddleware,imagesMiddleware.si
 userRouter.put("/update",protectionMiddleware,imagesMiddleware.single("avatar_image"),controller.updateProfileData)
 userRouter.put("/profile_visibility",protectionMiddleware, controller.updateProfileSettings)
 userRouter.put("/update/trust_index",protectionMiddleware,controller.updateTrustiness) //it take the id of the current user that lounch the modification
-
+userRouter.put("/update/geo_flag",protectionMiddleware,controller.updateGeoFlag)
+userRouter.put("/update/user_location",protectionMiddleware,controller.updateUserLocation)
 userRouter.get(
   "/userlocation",
   protectionMiddleware,

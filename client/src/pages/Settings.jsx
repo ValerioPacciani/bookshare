@@ -3,9 +3,55 @@ import Navbar from "../components/Navbar"
 import axiosClient from "../api/axiosConfig"
 import { useEffect } from "react"
 
+import { MapContainer } from "react-leaflet/MapContainer";
+import { TileLayer } from "react-leaflet/TileLayer";
+import { Marker } from "react-leaflet/Marker";
+import { Popup } from "react-leaflet/Popup";
+import { useMapEvents } from "react-leaflet/hooks";
+
+
+const LocationEventHandler  = ({onClickCoords}) => { //componente per gestire l'evento, leaflet ha bisogno di un componente figlio, non puo essere gestito dal padre
+        
+    
+    useMapEvents({
+            click: (e) => {
+                const lat = e.latlng.lat;
+                const lng = e.latlng.lng;
+                onClickCoords({lat,lng});
+            }
+        })
+    
+    
+    return null;
+}
+
+
 
 const Settings = () => {
 
+//coordinate manuali
+const [manualCoords,setManualCoords] = useState({lat:41.89193,lng:12.51133})
+
+
+const handleSubmit = async (e) => {
+        let lat = null;
+        let long = null;
+
+        e.preventDefault();
+        console.log("manual coords",manualCoords)
+        lat =manualCoords.lat;
+        long = manualCoords.lng;
+        try {
+          const Resp = await axiosClient.put("api/user/update/user_location",{long : long , lat : lat})
+
+          console.log("msg", Resp.data)
+          
+
+        } catch (error) {
+            //TODO MOSTRARE ERRORI NELLA PAGINA
+            console.error(error?.response.data.message)
+        }
+    }
 
 
 //impostazioni profilo
@@ -13,6 +59,8 @@ const Settings = () => {
 const [isCheckedBooks,setIsCheckedBooks] = useState()
 const [isCheckedLoans,setIsCheckedLoans] = useState()
 const [isCheckedExternalLinks,setIsCheckedExternalLinks] = useState()
+
+const[geoSetting, setGeoSetting] = useState("")
 
 const [userData,setUserData] = useState(null);
 
@@ -30,7 +78,21 @@ const [formCurrentValues,setformCurrentValues] = useState({
     },
 })
 
-
+//funzione aggiornamento flag 
+const updateGeoSetting = async(geoStatus) => {
+    
+    try {
+        const Resp = await axiosClient.put("api/user/update/geo_flag",{status : geoStatus})
+        console.log("geo update",Resp.data)
+        if (Resp.data.message ==="true") {
+            setGeoSetting("auto")
+        } else if (Resp.data.message ==="false") {
+            setGeoSetting("manual")
+        }
+    } catch (e) {
+        console.log (e.data.response.message)
+    }
+} 
 
 
 
@@ -73,7 +135,16 @@ const retrieveProfileData = async () => {
     try {
         const respdata = await axiosClient.get("api/user/data")
         setUserData(respdata.data);
-        console.log(respdata.data)
+        const lat = respdata.data.location.coordinates[0]
+        const lng = respdata.data.location.coordinates[1]
+        setManualCoords({lat,lng})
+        if(respdata.data.geoSettingAuto) {
+            setGeoSetting("auto")
+        } else if (!respdata.data.geoSettingAuto) {
+            setGeoSetting("manual")
+        }
+        console.log("first lat =" + lat + "long:" + lng)
+        console.log("data",respdata.data)
 
     } catch (e) {
         console.log(e.message)
@@ -145,10 +216,10 @@ useEffect(() => {
 
 
 },[])
-console.log(userData)
+//console.log(userData)
 
 return (
-    <div className="">
+    <div>
           <Navbar></Navbar>
 
         <div className="grid grid-cols-5">
@@ -361,7 +432,7 @@ return (
             </div>
 
             {/* Parte della geolocalizzazione */}
-            <div className=" flex flex-col rounded-2xl border-2 border-gray-500 col-span-3 mt-12 col-start-2">
+            <div className=" overflow-hidden flex flex-col rounded-2xl border-2 border-gray-500 col-span-3 mt-12 col-start-2">
             <div>
                 <p className="text-2xl p-3 mr-2 font-bold">
                  Geolocalization Settings
@@ -376,11 +447,65 @@ return (
                 </p>
                     </div>
                     
-            
+               <div className="flex-col flex min-w-62">
+                        
+                        <div className="flex-row flex items-center p-3 m-1">
+                            <input
+                                type="radio"
+                                name = "geoRadio"
+                                checked = {geoSetting === "auto"}
+                                onChange={() => updateGeoSetting(true)}
+                                className="w-5 h-5">
+
+                            </input>
+                                <span className="p-2">
+                                   Automatically update
+                                </span>
+                        </div>
+                    </div>
+
+
+                       <div className="flex-col flex min-w-62">
+                        
+                        <div className="flex-row flex items-center p-3 m-1">
+                            <input
+                                
+                                type="radio"
+                                name = "geoRadio"
+                                checked = {geoSetting === "manual"}
+                                onChange={() => updateGeoSetting(false)}
+                                className="w-5 h-5">
+
+                            </input>
+                                <span className="p-2">
+                                    Update manually
+                                </span>
+                        </div>
+                    </div>
 
                 </div>
 
-            
+                    {(geoSetting ==="manual") && (
+                    <>
+                        <div className="h-64 w-full bg-amber-50 mb-1 ">
+                            <MapContainer center={[manualCoords.lat, manualCoords.lng]} zoom={13} style={{ height: "100%", width: "100%" }}>
+                                <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                        
+                                    <LocationEventHandler onClickCoords={setManualCoords} />
+                        
+                                    {manualCoords && <Marker position={[manualCoords.lat, manualCoords.lng]} />}
+                                </MapContainer>
+                                                                
+                        </div>
+                        <div className="flex -flex-row justify-center items-center">
+                            <button 
+                            onClick = {handleSubmit}
+                            className="bg-blue-700 border border-black rounded-xl hover:bg-blue-500 cursor-pointer text-white font-light p-1.5  m-2 max-w-24">
+                            confirm
+                            </button>
+                        </div>
+                    </>
+                    )}
 
             </div>
         </div>

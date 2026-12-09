@@ -40,7 +40,8 @@ const Map = () => {
 
   const mapRef = useRef(null); //devo per forza usare la ref, altrimenti leaflet non si aggiorna, (scarica i dati all inizio e basta)
    
-
+  const [newLat,setNewLat] = useState();
+  const [newLong,setNewLong] = useState();
   const [userPosition, setUserPosition] = useState([]);
   const [nearUsers, setNearUsers] = useState([]);
   const [activeUser, setActiveUser] = useState(null);
@@ -132,19 +133,63 @@ const handleRadiusChange = (inputRadius) => {
 
 }
 
+const getCurrentCoords = () => {
+  return new Promise((resolve, reject) => {
+    if (!("geolocation" in navigator)) {
+      reject(new Error("Geolocation not supported"));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+      },
+      (error) => reject(error),
+     
+    );
+  });
+}
+
+
 
   async function fetchUserLocation() {
     try {
       //await new Promise((resolve) => setTimeout(resolve, 3000)); //Test of the delay
       const resp = await axiosClient.get("/api/user/userlocation");
-      console.log("heydata: ", resp.data.coordinates);
-      setUserPosition(resp.data.coordinates);
-     
-    } catch (error) {
-      console.log("errore nello scaricamento della posizione");
-    } finally {
-      setReady(true);
-    }
+      const dbCoords = resp.data?.location?.coordinates
+      if (!resp.data.geoSettingAuto) {
+    
+      console.log("heydata: ", resp.data.location.coordinates);
+      setUserPosition(resp.data.location.coordinates);
+      return;
+      } else if (resp.data.geoSettingAuto) {
+       
+        const { lat, lng } = await getCurrentCoords();
+          setNewLat(lat);
+          setNewLong(lng);
+
+        if (dbCoords[0] === lat && dbCoords[1] === lng) {
+          setUserPosition(dbCoords);
+        return;
+      }
+      setUserPosition([lat, lng]);
+      try {
+        
+      const resp = await axiosClient.put("/api/user/update/user_location", { lat : lat, long : lng });
+      } catch(e) {
+        console.log(e.response?.data?.message || e.message)
+      }
+    }  
+          
+  } catch (e) {
+    console.log("Errore nello scaricamento della posizione:", e);
+  } finally {
+    setReady(true);
+
+  }
   }
 
   async function fetchNearUsers() {

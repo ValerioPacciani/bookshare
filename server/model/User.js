@@ -87,6 +87,14 @@ const userSchema = new mongoose.Schema(
       required: false
 
     },
+    //gestione della geolocalizzazione, se questa flag è attiva allora posso updater le coordinate sul forntend
+    geoSettingAuto : {
+      type:Boolean,
+      default : false,
+      required : true
+
+    },
+
     //gestione del profilo e delle impostazioni di visibilità, tutto a falso , tranne l'email
     profile_visibility: {
       loans : {type:Boolean,default:false}, //dati dei prestiti (richieste accettate o mandate etc..)

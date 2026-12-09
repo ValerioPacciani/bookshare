@@ -10,7 +10,8 @@ const getUserLocation = async (req, res) => {
     }
     const user = await User.findById(userId);
     const userLocation = user.location;
-    return res.status(200).json(userLocation);
+    const userFlag = user.geoSettingAuto;
+    return res.status(200).json({location: userLocation,geoSettingAuto: userFlag});
   } catch (error) {
     console.log("Error on location retrieve : ", error.message);
     return res.status(500).json({ message: "Errore" });
@@ -238,7 +239,31 @@ const updateGenresImages = async(req,res) => {
 
 
 }
+const updateGeoFlag  = async (req,res) => {
+  try {
+    const userId = req.user._id
+    const status = req.body.status
+    if (!userId) {
+      return res.status(400).json({message : "utente non trovato"})
+    }
+    if (status) {
+    const resp = await User.findByIdAndUpdate(userId,
+      {geoSettingAuto: true}
+    )
+      return res.status(200).json({message :"true"})
+    } else if (!status) {
+      const resp = await User.findByIdAndUpdate(userId,
+        {geoSettingAuto : false}
+      )
 
+      return res.status(200).json({message :"false"})
+    }
+  } catch (e) {
+    return res.status(500).json({message : e.message})
+  }
+
+
+}
 
 const getGenreImage = async(req,res) => {
   try {
@@ -304,6 +329,32 @@ const updateProfileSettings = async(req,res) => {
         res.status(500).json({ message: "Errore del server", error: error.message });
     }
    }
+
+//update geolocalazitaion
+const updateUserLocation = async(req,res) => {
+try{
+  const userId = req.user._id;
+  if(!userId) {
+      return res.status(404).json({message:"utente inesistente"})
+    }
+    const {lat,long} = req.body
+    const resp = await User.findByIdAndUpdate(userId,
+      {location : {
+        
+      type: "Point",
+      coordinates: [lat, long] // in GeoJSON l'ordine è [longitudine, latitudine]
+    }
+      }
+    ) 
+    res.status(200).json({message: "new coords are:" + long +lat })
+    
+  }
+  catch (e) {
+    res.status(500).json({message:"server error"})
+  }
+}
+
+
 
 const updateProfileData = async(req,res) => {
     const userId = req.user._id;
@@ -372,5 +423,7 @@ module.exports = {
   updateTrustiness,
   RetrieveSettings,
   updateProfileData,
-  getExternalUserBookStatistics
+  getExternalUserBookStatistics,
+  updateGeoFlag,
+  updateUserLocation
 };

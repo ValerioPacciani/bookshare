@@ -8,6 +8,10 @@ import { Trash2, SquarePen, BookUp, CirclePlus } from "lucide-react";
 import ModifyBookModal from "../components/ModifyBookModal";
 
 const BookDetail = () => {
+
+  const [newGenre,setNewGenre] = useState("")
+  const [possibleGenres, setPossibleGenres] = useState()
+
   const [book, setBook] = useState();
   const [categories, setCategories] = useState([]);
   const [ bookTypes,setBookTypes] = useState([]);
@@ -17,6 +21,26 @@ const BookDetail = () => {
 
   const { id } = useParams(); // use param returns an object {id : 31} sop i need to destructure it, {id} so it returns 42 //l?id Del libro
   
+  //gestione del genre
+
+  const deleteGenre= (genre) => {
+        setGenresArray((prevGenres) =>  //prev è creato in automatico da react, ovvero il valore che è nello stato precendtmente
+        prevGenres.filter((pGen) => pGen!== genre)) //cancelliamo tutto cio che è equivalente a genre
+        
+    }
+
+
+    const  addNewGenre = () => {
+        if(!genresArray.includes(newGenre)) { //evito i duplicati
+        setGenresArray([...genresArray,newGenre])
+        }
+    }
+    
+    const handleNewGenre = (e) => {
+        setNewGenre(e.target.value)
+    } 
+    
+
 
 
   const PercentageBar = ({data}) => {
@@ -62,6 +86,8 @@ const BookDetail = () => {
     try{
         const constResp = await axiosClient.get("/api/books/costants")
         setBookTypes(constResp.data.book_types);
+        setPossibleGenres(constResp.data.genres);
+        
       } catch (e) {
         console.log(e);
       }
