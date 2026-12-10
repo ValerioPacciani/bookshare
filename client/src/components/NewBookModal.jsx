@@ -101,16 +101,16 @@ const NewBookModal = ({possible_types,possible_genres, onclose , onBookAdded}) =
                         </div>
                         <div className="w-full">
                             <p className="text-center">Title</p>
-                            <input className="border-2 border-gray-600 rounded-sm w-full" value={title} onChange={handleTitle}></input>
+                            <input className="border-2 border-gray-600 rounded-sm w-full" value={title} onChange={handleTitle} maxLength = {50} minLength= {3}></input>
                         </div>
                         <div className="w-full">
                             <p className="text-center">Author</p>
-                            <input className="border-2 border-gray-600 rounded-sm w-full" value={author} onChange={handleAuthor}></input>
+                            <input className="border-2 border-gray-600 rounded-sm w-full" value={author} onChange={handleAuthor} maxLength = {50} minLength= {3}></input>
                         </div>
                         
                         <div className="w-full">
                             <p className="text-center">ISBN</p>
-                            <input className="border-2 border-gray-600 rounded-sm w-full" value={isbn} onChange={handleIsbn}></input>
+                            <input className="border-2 border-gray-600 rounded-sm w-full" value={isbn} onChange={handleIsbn} maxLength = {50} minLength= {3}></input>
                         </div>
                         <div className="w-full flex flex-col items-center justify-center">
                             <label htmlFor="typeselect">

@@ -9,12 +9,15 @@ const Login = () => {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [errorMessage,setErrorMessage] = useState("");
 
 
     const handleChangeEmail = (e) => {
+        setErrorMessage("")
         setEmail(e.target.value);
     }
     const handleChangePassword = (e) => {
+         setErrorMessage("")
         setPassword(e.target.value);
     }
 
@@ -31,6 +34,8 @@ const Login = () => {
         } catch (error) {
             //console.log(data)
             console.error(error.response?.data?.message || error.message);
+            setErrorMessage(error.response?.data?.message || error.message)
+            console.log("messagggio:",errorMessage)
         }
     }
 
@@ -41,18 +46,22 @@ const Login = () => {
             <div className="container  max-w-md bg-gray-300 text-center rounded-lg p-4 mx-auto border border-black">
                 <form onSubmit={handleSubmit}>
                     <div className="flex flex-col justify-evenly space-y-4">
-                        <div>
+                        <div className='text-2xl'>
                             <h1>LOGIN</h1>
 
                         </div>
                         <div>
                             <p>Email</p>
-                            <input value={email} onChange={handleChangeEmail} className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
+                            <input maxLength = {50} minLength= {3} value={email} onChange={handleChangeEmail} className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
                         </div>
                         <div>
                             <p>Password</p>
-                            <input value={password} onChange={handleChangePassword} type="password" className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
+                            <input maxLength = {50} minLength= {3} value={password} onChange={handleChangePassword} type="password" className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
                         </div>
+                        {(errorMessage) && 
+                        (<div className='text-red-500'>
+                            {errorMessage}
+                            </div>)}
                         <div>
                             <button type="submit" className='w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-900'>Sign in</button>
                         </div>

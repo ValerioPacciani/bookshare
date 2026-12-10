@@ -285,6 +285,7 @@ const getCurrentCoords = () => {
   <div className="absolute top-0 border-2 border-black left-1/2 gap-2 -translate-x-1/2 rounded-xl h-10 mt-2 bg-white flex flex-row z-1000 items-center justify-center">
   <Search className="h-5 w-5 text-slate-500" />
   <input
+    maxLength = {50} 
     onChange={(e) => setSearchInput(e.target.value)}
     type="text"
     placeholder="Search"

@@ -114,6 +114,8 @@ const ModifyBookModal = ({onClose,onDataSended,bookId,type,cover,title,author,is
             <div className="flex flex-col justify-center items-center">
                 <label className=" text-lg font-light">Title</label>
                 <input
+                    maxLength = {50} 
+                    minLength= {3}
                     onChange={handleTitleChange}
                     name ="title"
                     type = "text"
@@ -137,6 +139,8 @@ const ModifyBookModal = ({onClose,onDataSended,bookId,type,cover,title,author,is
             <div className="flex flex-col justify-center items-center">
                <label className=" text-lg font-light">Author</label>
                 <input
+                    maxLength = {50} 
+                    minLength= {3}
                     onChange={handleAuthorChange}
                     name="author"
                     type = "text"
@@ -162,6 +166,8 @@ const ModifyBookModal = ({onClose,onDataSended,bookId,type,cover,title,author,is
             <div className="flex flex-col justify-center items-center">
                 <label className=" text-lg font-light">ISBN</label>
                 <input
+                maxLength = {50} 
+                minLength= {3}
                 onChange={handleIsbnChange}
                 name="isbn"
                 type = "text"
@@ -185,6 +191,8 @@ const ModifyBookModal = ({onClose,onDataSended,bookId,type,cover,title,author,is
             <div className="flex flex-col justify-center items-center">
                 <label className=" text-lg font-light">On Share</label>
                 <input
+                maxLength = {50} 
+                minLength= {3}
                 onChange={handleOnshareChange}
                 name ="onShare"
                 type="checkbox"

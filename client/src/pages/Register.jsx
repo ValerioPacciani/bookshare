@@ -38,6 +38,8 @@ const Register = () => {
     const [comuni,setComuni] = useState([])
     const [comuneSelected, setComuneSelected] = useState("")
 
+    const [backError, setBackError] = useState("")
+
    const [manualCoords,setManualCoords] = useState({lat:41.89193,lng:12.51133})
     
 
@@ -151,7 +153,7 @@ const Register = () => {
             navigate('/');
 
         } catch (error) {
-            //TODO MOSTRARE ERRORI NELLA PAGINA
+            setBackError(error?.response.data.message)
             console.error(error?.response.data.message)
         }
     }
@@ -173,16 +175,21 @@ const Register = () => {
                         </div>
                         <div>
                             <p>Name</p>
-                            <input value={name} onChange={handleName}  className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
+                            <input maxLength = {50} minLength= {3} value={name} onChange={handleName}  className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
                         </div>
                         <div>
                             <p>Email</p>
-                            <input value={email} onChange={handleEmail} className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
+                            <input maxLength = {50} minLength= {3} type ="email" value={email} onChange={handleEmail} className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
                         </div>
                         <div>
                             <p>Password</p>
-                            <input value={password} onChange={handlePassword} type="password" className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
+                            <input maxLength = {50} minLength= {3} value={password} onChange={handlePassword} type="password" className="w-full border border-white rounded-lg p-3 focus:outline-none focus:border-blue-400" />
                         </div>
+                        {(backError) && (<div className="text-red-500">
+                            {backError}
+                        </div>
+                        )
+                        }
                         <div className ="flex flex-col gap-4">
                             <p>Geolocation option:</p>
                             <div className = "flex flex-row gap-4">

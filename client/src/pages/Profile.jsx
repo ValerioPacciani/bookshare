@@ -210,29 +210,29 @@ const Profile = () => {
         <div className="grid grid-cols-4 mt-4 gap-4 w-full">
           {/* prima riga Loans */}
           <DataHolder
-            data={profileData?.loans_recieved ?? "dati mancanti"}
-            description="Richieste ricevute:"
+            data={profileData?.loans_recieved ?? "No Data"}
+            description="Requests received:"
           ></DataHolder>
 
           <DataHolder
-            data={profileData?.loans_recieved_completed ?? "dati mancanti"}
-            description="Richieste ricevute e accettate:"
+            data={profileData?.loans_recieved_completed ?? "No Data"}
+            description="Requests received and accepted:"
           ></DataHolder>
 
           <DataHolder
-            data={profileData?.loans_sended ?? "dati mancanti"}
-            description="Richieste mandate:"
+            data={profileData?.loans_sended ?? "No Data"}
+            description="Sent requests:"
           ></DataHolder>
 
           <DataHolder
-            data={profileData?.loans_sended_completed ?? "dati mancanti"}
-            description="Richieste mandate e confermate:"
+            data={profileData?.loans_sended_completed ?? "No Data"}
+            description="Requests sent and confirmed:"
           ></DataHolder>
 
           {/* seconda riga, statistiche */}
           <DataHolder
-            data={booksStatData?.total_books ?? "dati mancanti"}
-            description={"numero di libri totali"}
+            data={booksStatData?.total_books ?? "No Data"}
+            description={"Total number of books"}
           ></DataHolder>
           <DataHolder
             data={booksStatData?.total_books_on_share ?? "0"}

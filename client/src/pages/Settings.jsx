@@ -244,6 +244,7 @@ return (
                         Name
                     </span>
                     <input
+                    maxLength = {50} minLength= {3}
                     type="text" name="name" id="name" value = {formCurrentValues.name} placeholder={userData?.name || "none" } onChange={handleInput}>
                     </input>
                 </div>
@@ -253,6 +254,7 @@ return (
                         Surname
                     </span>
                     <input
+                    maxLength = {50} minLength= {3}
                     type="text" name="surname" id="surname" value = {formCurrentValues.surname} placeholder={userData?.surname || "none"} onChange={handleInput}>
                     </input>
                 </div>
@@ -265,6 +267,7 @@ return (
                        Username
                     </span>
                     <input
+                    maxLength = {50} minLength= {3}
                     type="text" name="display_name" id="display_name" value = {formCurrentValues.display_name} placeholder={userData?.diplay_name || "none"} onChange={handleInput}>
                     </input>
                 </div> 
@@ -303,6 +306,7 @@ return (
                       Facebook
                     </span>
                     <input
+                    maxLength = {50} minLength= {3}
                     onChange={handleLinksInput}
                     type="text" name="facebook" id="facebook" value = {formCurrentValues.external_links.facebook} placeholder={userData?.external_links.facebook || "none"}>
                     </input>
@@ -313,6 +317,7 @@ return (
                         Instagram
                     </span>
                     <input
+                    maxLength = {50} minLength= {3}
                     onChange={handleLinksInput}
                     type="text" name="instagram" id="instagram" value = {formCurrentValues.external_links.instagram} placeholder={userData?.external_links.instagram || "none"}>
                     </input>
@@ -324,6 +329,7 @@ return (
                        Telegram
                     </span>
                     <input
+                    maxLength = {50} minLength= {3}
                     onChange={handleLinksInput}
                     type="email" name="telegram" id="telegram" value = {formCurrentValues.external_links.telegram} placeholder={userData?.external_links.telegram || "none"}>
                     </input>
@@ -334,6 +340,7 @@ return (
                       Whatsapp
                     </span>
                     <input
+                    maxLength = {50} minLength= {3}
                     onChange={handleLinksInput}
                     type="text" name="whatsapp" id="whatsapp"  value = {formCurrentValues.external_links.whatsapp} placeholder={userData?.external_links.whatsapp || "none"}>
                     </input>
