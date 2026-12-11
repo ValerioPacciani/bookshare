@@ -1,11 +1,20 @@
-import { Link } from "react-router-dom"
-import { Map, House, Compass, Cog, User, ArrowLeftToLine,Loader } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
+import { Map, House, Compass, Cog, User, ArrowLeftToLine,Loader,LogOut } from "lucide-react"
 import { useState } from "react"
+import { useAuth } from "../context/context"
+
+
 
 const Sidebar = () => {
-
+    const {logout} = useAuth();
+    const navigate = useNavigate();
     const [collapse,setCollapse] = useState(false)
 
+    const handleLogOut = () => {
+        logout(); //è la funzione del context, questo rimuove sia il token e azzera tutto
+        navigate("/login", {replace:true}) //replace :true toglie la cronologia, cosi se clicko il tasto indietro non ritorna nella home loggato
+
+    }
    
     return (
          collapse ? (
@@ -45,6 +54,12 @@ const Sidebar = () => {
             <div className="flex flex-row space-x-3 mb-4 p-1 hover:bg-pink-100  ml-4 rounded-l-2xl">
                 <Loader/>
                 <Link to={"/pending"}>Pending</Link>
+            </div>
+             <div 
+             onClick={handleLogOut}
+             className="flex flex-row space-x-3 mb-4 p-1 hover:bg-pink-100 cursor-pointer ml-4 rounded-l-2xl">
+                <LogOut/>
+                    <a>Logout</a>
             </div>
 
 

@@ -118,7 +118,7 @@ const Register = () => {
             
             }
             else if (geoChoice === "manual"){
-                console.log("manual coords",manualCoords)
+                console.log("manual coords",manualCoords )
                 lat =manualCoords.lat;
                 long = manualCoords.lng;
 

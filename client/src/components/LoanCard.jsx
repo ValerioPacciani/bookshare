@@ -65,9 +65,9 @@ const WarningModal = ({ isOpen, onClose,loanId,type}) => {
   );
 };
 
-const LoanCard = ({ Sender, Reciever, Shipping, Book,id, rec, sen,confirmedByRec, confirmedBySen}) => {
+const LoanCard = ({ Sender, Reciever, Shipping, Book,id, rec, sen,confirmedByRec, confirmedByBookSender}) => {
   const [openWarning, setOpenWarning] = useState(false);
-  const [spiegazione, setSpiegazione] = useState(""); //gestione tooltip
+  const [spiegazione, setSpiegazione] = useState("asas"); //gestione tooltip
 
   return (
     
@@ -85,7 +85,16 @@ const LoanCard = ({ Sender, Reciever, Shipping, Book,id, rec, sen,confirmedByRec
           stroke ="black"
           strokeWidth = "2">
           <line x1 = "2" y1 ="60" x2 ="238" y2 ="60"/>
-          <polyline points ="  230,55 238,60 230,65"/>
+          {(() =>{
+            if (sen) {
+            return <polyline points ="  10,55 0,60 10,65"/>
+            } else if (rec) {
+               return <polyline points ="  230,55 238,60 230,65"/>
+            }
+          }
+          )()}
+          
+          
           </svg>
           <div className =" flex flex-col items-center justify-center gap-2">
           <img src={Reciever?.avatar} className="h-30 w-30 border-2 border-black rounded-xl overflow-hidden"/>
@@ -102,58 +111,129 @@ const LoanCard = ({ Sender, Reciever, Shipping, Book,id, rec, sen,confirmedByRec
             <span className="text-sm">{Book?.author}</span>
             <span className ="text-green-400">{Shipping}</span>
             <div className ="flex flex-col gap-4 items-center justify-center">
-            //TODO sti bottoni e il modo in cui li renderezzo,il backend è pronto
             {(() => {
-              if (rec && !confirmedBySen) {
+              if (rec &&  confirmedByBookSender) {
                 return (
-                <HoverItem text="The sender did not confirm his Send yet!" onHover={setSpiegazione}>
-                 <button 
-                 className=" disabled p-2 bg-green-500  rounded-2xl text-black font-bold  hover:bg-green-800 cursor-not-allowed hover:text-white">
-                 I received the book
-                </button>
-                </HoverItem>
+                  <>
+                  <div className="flex items-center gap-3">
+                    <button
+                    type="button"
+                   
+                    disabled={true}
+                    className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                    Confirm
+                  </button>
+
+                  <button
+                    type="button"
+                  
+                  disabled={true}
+                  className="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                  Delete
+                  </button>
+                
+                  </div>
+                  <a>   you can no longer interact </a>
+                  </>
                 )
-              } else if (sen && !confirmedBySen) {
+              } else if (rec && !confirmedByBookSender) {
                 return (
-                 <button 
-                 className="  p-2 bg-green-500  rounded-2xl text-black font-bold  hover:bg-green-800 cursor-pointer hover:text-white">
-                 I sent the book  
-                </button>
+                  <>
+                  <div className="flex items-center gap-3">
+                    <button
+                    type="button"
+                   
+                    disabled={false}
+                    className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                    Confirm
+                  </button>
+
+                  <button
+                    type="button"
+                 
+                  disabled={false}
+                  className="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                  Delete
+                  </button>
+                
+                  </div>
+                    
+                  </>
+
+
+                ) 
+
+              } else if (sen && confirmedByBookSender) {
+                return (
+                  <>
+                  <div className="flex items-center gap-3">
+                    <button
+                    type="button"
+                   
+                    disabled={false}
+                    className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                    I recieved the book
+                  </button>
+
+                  <button
+                    type="button"
+                  
+                  disabled={true}
+                  className="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                  Delete
+                  </button>
+                
+                  </div>
+                 
+                  </>
                 )
-              } else if (rec && confirmedBySen) {
-                <button 
-                 className=" p-2 bg-green-500  rounded-2xl text-black font-bold  hover:bg-green-800 cursor-pointer hover:text-white">
-                 I received the book
-                </button>
-              } else if( sen && confirmedBySen) {
-                <button 
-                 className=" p-2 bg-green-500  rounded-2xl text-black font-bold  hover:bg-green-800 cursor-pointer hover:text-white">
-                 I sent the book
-                </button>
+              } else if (sen && !confirmedByBookSender) {
+                return (
+                  <>
+                  <div className="flex items-center gap-3">
+                    <button
+                    type="button"
+                   
+                    disabled={true}
+                    className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                    wait for the sender
+                  </button>
+
+                  <button
+                    type="button"
+                 
+                  disabled={false}
+                  className="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                  Delete
+                  </button>
+                
+                  </div>
+                   
+                  </>
+
+
+                ) 
+
               }
               
-              
-              
 
 
 
 
 
-            })} 
+            })()} 
             <p className="mt-3 text-sm text-zinc-400">{spiegazione}</p>
              
 
-            { sen ? (
-              <button
-              onClick = {() => setOpenWarning(true)} 
-              className="p-2 bg-red-500  rounded-2xl text-black font-bold  hover:bg-red-800 cursor-pointer hover:text-white">
-                Delete
-              </button>)
-             : (
-             <div>
-              </div>
-             )
-              }
+           
 
             </div>
 

@@ -12,7 +12,7 @@ const Pending = () => {
   const fetchLoansDataRecieved = async () => {
     try {
       const loanResp = await axiosClient.get("api/loans/recevied");
-      
+      console.log("data" , loanResp.data)
       const dRec = loanResp.data.filter((loan) => loan.status !== "pending");
       console.log("filtered Recieved", dRec);
       setRecievedLoans(dRec);
@@ -56,12 +56,13 @@ const Pending = () => {
           {sentLoans.map((loan,index) => {
             return(
               <LoanCard 
-              sen = {true}
+              sen = {true} //mando la LOAN non il libro
               rec = {false}
               key =  {index}
               Sender = {loan.senderId}
               Reciever = {loan.ownerId}
               Book ={loan.bookId}
+              confirmedByBookSender={true}
               Shipping = {loan.decided_shipping_method}
               id = {loan._id}/>
             )
@@ -72,6 +73,7 @@ const Pending = () => {
               <LoanCard 
               rec = {true}
               sen = {false}
+              confirmedByBookSender={true}
               key =  {index}
               Sender = {loan.senderId}
               Reciever = {loan.ownerId}

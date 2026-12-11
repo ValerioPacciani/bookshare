@@ -47,15 +47,12 @@ const Navbar = () => {
         </p>
       </div>
       <div className=" flex flex-row space-x-4 mr-4">
-        <div className="hover:bg-white rounded-full">
-          <Bell />
-        </div>
-        <div className="hover:bg-white rounded-full">
-          <Moon />
-        </div>
-        <div className="hover:bg-white rounded-full h-6 w-6 flex items-center justify-center overflow-hidden ">
+          <Link to={"/profile"}>
+        <div className="hover:bg-white rounded-full h-6 w-6 flex items-center justify-center overflow-hidden cursor-pointer ">
           <img src={profileData.avatar}></img>
+          
         </div>
+        </Link>
       </div>
     </div>
   );

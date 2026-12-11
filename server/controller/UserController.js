@@ -362,40 +362,38 @@ const updateProfileData = async(req,res) => {
       return res.status(404).json({message:"utente inesistente"})
     }
     try {
-        const { name,surname,display_name } = req.body;
-        const external_links = req.body.external_links;
-        const {facebook,telegram,instagram,whatsapp} = external_links
-        console.log("body", req.body)
-    
+    const { name, surname, display_name, external_links } = req.body;
+
+    // Se c'è solo il file avatar, aggiorna l'avatar e rispondi
+    if (req.file) {
+      await User.findByIdAndUpdate(
+        userId,
+        { avatar: req.file.path },
+        { new: true }
+      );
+      return res.status(200).json({ message: "immagine aggiornata" });
+    }
         //controllo se esistono, se non esistono devo prendere quelli gia presenti
-        const fieldsToUpdate = { external_links :{}}
-        if (name !== undefined) fieldsToUpdate.name = name;
-        if (surname !== undefined) fieldsToUpdate.surname = surname;
-        if (display_name !== undefined) fieldsToUpdate.display_name = display_name;
+        const fieldsToUpdate = {};
 
+    if (name !== undefined) fieldsToUpdate.name = name;
+    if (surname !== undefined) fieldsToUpdate.surname = surname;
+    if (display_name !== undefined) fieldsToUpdate.display_name = display_name;
+
+    const { facebook, telegram, instagram, whatsapp } = external_links ?? {};
+
+    if (facebook !== undefined) fieldsToUpdate["external_links.facebook"] = facebook;
+    if (instagram !== undefined) fieldsToUpdate["external_links.instagram"] = instagram;
+    if (telegram !== undefined) fieldsToUpdate["external_links.telegram"] = telegram;
+    if (whatsapp !== undefined) fieldsToUpdate["external_links.whatsapp"] = whatsapp;
         
-        console.log ("toupdate",fieldsToUpdate)
 
-        if (facebook !== undefined) fieldsToUpdate.external_links.facebook = facebook;
-        if (instagram !== undefined) fieldsToUpdate.external_links.instagram = instagram;
-        if (telegram !== undefined) fieldsToUpdate.external_links.telegram = telegram;
-        if (whatsapp !== undefined) fieldsToUpdate.external_links.whatsapp= whatsapp;
-
-        
-
-        let avatar_image = "";
-        if (req.file) {
-          avatar_image = req.file.path;
-          const updatedprofile = await User.findByIdAndUpdate(userId,{
-            avatar: avatar_image
-          },
-        {new : true})
-        return res.status(200).json({message :"immagine aggiornata"})
-        } else {
+       
+  
           const userData = await User.findById(userId); 
           avatar_image = userData.avatar
 
-        }
+        
         const updatedProfile = await User.findByIdAndUpdate(userId, {
           $set : fieldsToUpdate},
       {new : true})

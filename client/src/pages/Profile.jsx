@@ -98,7 +98,7 @@ const Profile = () => {
 
   const updateImage = async(e) => {
     const avatar_image = e.target.files?.[0];
-    console.log(avatar_image)
+    console.log("new Image:",avatar_image)
     if (!avatar_image) {
       return null
     }

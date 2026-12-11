@@ -49,10 +49,10 @@ const userSchema = new mongoose.Schema(
       type : Map,
       of : String,
       default:{
-        "instagram": "",
-        "facebook" : "",
-        "whatsapp" : "",
-        "telegram" : ""
+        "instagram": "instagram.com",
+        "facebook" : "facebook.com",
+        "whatsapp" : "whatsapp.com",
+        "telegram" : "telegram.com"
         
       },
       required: false,
