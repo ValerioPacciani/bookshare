@@ -8,11 +8,12 @@ const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")));
 
     const login = (userData, tokenData) => {
+       const userId = userData?._id
         setUser(userData)
         setToken(tokenData)
         //se si logga salva nell'localstorage del browser
         localStorage.setItem('token', tokenData)
-        localStorage.setItem('user', JSON.stringify(userData))
+        localStorage.setItem('user', JSON.stringify(userId))
     }
 
     const logout = () => {

@@ -115,6 +115,30 @@ const UpdateEnd = async (req,res) => {
     { return res.status(400).json({message:"nessun utente presenta loan"})}
 
     const updatedLoan = await loan.save();
+    //check per uguale se recieverTaken e senderDelivered
+    if (updatedLoan.recieverTaken && updatedLoan.senderDelivered) {
+      await Promise.all([
+        User.findByIdAndUpdate(updatedLoan.senderId, {
+          $inc: {
+            trust_index: 20,
+            loans_sended_completed: 1,
+          },
+        }),
+        User.findByIdAndUpdate(updatedLoan.ownerId, {
+          $inc: {
+            trust_index: 20,
+            loans_recieved_completed: 1,
+          },
+        }),
+      ]);
+
+      await Loan.findByIdAndDelete(updatedLoan._id);
+
+      return res.status(200).json({
+        message: "loan completata, statistiche aggiornate e loan eliminata!",
+        completed: true,
+      });
+    }
 
     return res.status(200).json({message:"loan aggiornata!"})
   } 

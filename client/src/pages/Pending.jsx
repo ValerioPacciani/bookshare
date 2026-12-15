@@ -5,9 +5,18 @@ import axiosClient from "../api/axiosConfig";
 import LoanCard from "../components/LoanCard";
 import Navbar from "../components/Navbar";
 
+
+
 const Pending = () => {
   const [sentLoans, setSentLoans] = useState([]);
   const [recievedLoans, setRecievedLoans] = useState([]);
+  const [refetch, setRefetch] = useState(false)
+
+  const userId  = localStorage.getItem("user").replaceAll('"', ''); //devo togliere le virgolette
+  console.log("user: " ,userId)
+
+
+
 
   const fetchLoansDataRecieved = async () => {
     try {
@@ -40,8 +49,9 @@ const Pending = () => {
   useEffect(() => {
     fetchLoansDataSend();
     fetchLoansDataRecieved();
-  }, []);
+  }, [refetch]);
 
+  
 
   return (
     
@@ -54,26 +64,34 @@ const Pending = () => {
             Pending Loans
           </span>
           {sentLoans.map((loan,index) => {
+            {console.log("senderId:" ,loan.senderId._id)}
+             {console.log("recieverId:" ,loan.ownerId)}
             return(
+              
               <LoanCard 
-              sen = {true} //mando la LOAN non il libro
-              rec = {false}
+              sen = {userId == loan.senderId._id} //mando la LOAN non il libro
+              rec = {userId == loan.ownerId._id}
               key =  {index}
               Sender = {loan.senderId}
               Reciever = {loan.ownerId}
               Book ={loan.bookId}
-              confirmedByBookSender={true}
+              confirmedByRec={loan.recieverTaken}
+              confirmedByBookSender={loan.senderDelivered}
+              reFetch={() => setRefetch((prev) => !prev)}
               Shipping = {loan.decided_shipping_method}
-              id = {loan._id}/>
+              id = {loan._id}
+              />
             )
           })}
 
           {recievedLoans.map((loan,index) => {
             return(
               <LoanCard 
-              rec = {true}
-              sen = {false}
-              confirmedByBookSender={true}
+              sen = {userId == loan.senderId._id} //mando la LOAN non il libro
+              rec = {userId == loan.ownerId._id}
+              confirmedByBookSender={loan.senderDelivered}
+              confirmedByRec={loan.recieverTaken}
+              reFetch={() => setRefetch((prev) => !prev)}
               key =  {index}
               Sender = {loan.senderId}
               Reciever = {loan.ownerId}

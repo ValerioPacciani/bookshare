@@ -24,7 +24,7 @@ function ProtectedRoute() {
     return <Navigate to="/login" replace />; //torna a login
   } 
 
-    return <Outlet />;
+    return <Outlet />; //ritorna i figli
   }
 
   
@@ -42,15 +42,15 @@ function App() {
 
 
         <Route element = {<ProtectedRoute/>}> {/* protezione */}
-        <Route path="/" element={<Home />} />
-        <Route path="/map" element={<Map />} />
-        <Route path="/requests" element={<Requests />} />
-        <Route path="/books/:id" element={<BookDetail />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/map/user/:id" element={<User/>}/>
-        <Route path="/settings" element = {<Settings/>}/>
-        <Route path="/pending" element = {<Pending/>}/>
-        <Route path="/faq" element = {<Faq/>} /> 
+          <Route path="/" element={<Home />} />
+          <Route path="/map" element={<Map />} />
+          <Route path="/requests" element={<Requests />} />
+          <Route path="/books/:id" element={<BookDetail />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/map/user/:id" element={<User/>}/>
+          <Route path="/settings" element = {<Settings/>}/>
+          <Route path="/pending" element = {<Pending/>}/>
+          <Route path="/faq" element = {<Faq/>} /> 
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} /> {/*qualunque rotta non corretta*/}
       </Routes>
