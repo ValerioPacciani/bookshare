@@ -69,17 +69,17 @@ const Pending = () => {
             return(
               
               <LoanCard 
-              sen = {userId == loan.senderId._id} //mando la LOAN non il libro
-              rec = {userId == loan.ownerId._id}
+              HasToRecieve = {userId == loan.senderId._id} //mando la LOAN non il libro
+              HasToSend = {userId == loan.ownerId._id}
               key =  {index}
-              Sender = {loan.senderId}
-              Reciever = {loan.ownerId}
+              BookRequester = {loan.senderId}
+              BookOwner = {loan.ownerId}
               Book ={loan.bookId}
-              confirmedByRec={loan.recieverTaken}
-              confirmedByBookSender={loan.senderDelivered}
+              RecieverTakenBook={loan.recieverTaken}
+              SenderSentBook={loan.senderDelivered}
               reFetch={() => setRefetch((prev) => !prev)}
               Shipping = {loan.decided_shipping_method}
-              id = {loan._id}
+              loanId = {loan._id}
               />
             )
           })}
@@ -87,17 +87,17 @@ const Pending = () => {
           {recievedLoans.map((loan,index) => {
             return(
               <LoanCard 
-              sen = {userId == loan.senderId._id} //mando la LOAN non il libro
-              rec = {userId == loan.ownerId._id}
-              confirmedByBookSender={loan.senderDelivered}
-              confirmedByRec={loan.recieverTaken}
+              HasToRecieve= {userId == loan.senderId._id} //mando la LOAN non il libro
+              HasToSend = {userId == loan.ownerId._id}
+              SenderSentBook={loan.senderDelivered}
+              RecieverTakenBook={loan.recieverTaken}
               reFetch={() => setRefetch((prev) => !prev)}
               key =  {index}
-              Sender = {loan.senderId}
-              Reciever = {loan.ownerId}
+              BookRequester= {loan.senderId} // MANDANTE DELLA LOAN
+              BookOwner = {loan.ownerId} //del LIBRO
               Book ={loan.bookId}
               Shipping = {loan.decided_shipping_method}
-              id = {loan._id}/>
+              loanId = {loan._id}/>
             )
           })}
 

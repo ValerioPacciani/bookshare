@@ -99,24 +99,32 @@ const UpdateEnd = async (req,res) => {
   try {
     const userId = req.user._id
     const loanId = req.params.id
+    console.log("USERid",userId)
+    console.log("LOANiD",loanId)
     const loan = await Loan.findById(loanId)
     if(!loan) {
       return res.status(400).json({message:"errore: loan id non presente"})
     }
     const isOwner = loan.ownerId.toString() === userId.toString();
     const isSender = loan.senderId.toString() === userId.toString();
+    console.log("isOwner:",isOwner)
+    console.log("isSender:",isSender)
 
     if(isOwner) {
-      loan.recieverTaken = true;
-    } else if (isSender) {
       loan.senderDelivered = true;
+    } else if (isSender) {
+      loan.recieverTaken = true;
 
     } else
     { return res.status(400).json({message:"nessun utente presenta loan"})}
 
     const updatedLoan = await loan.save();
+      
     //check per uguale se recieverTaken e senderDelivered
     if (updatedLoan.recieverTaken && updatedLoan.senderDelivered) {
+
+      
+      
       await Promise.all([
         User.findByIdAndUpdate(updatedLoan.senderId, {
           $inc: {
@@ -131,7 +139,10 @@ const UpdateEnd = async (req,res) => {
           },
         }),
       ]);
-
+      const updateBook = await Loan.findById(loanId).populate("bookId")
+      updateBook.bookId.locked = false ; //aggiorno lo stato del libro, ora è libero e puo essere richiesto nuovamente
+      await updateBook.bookId.save()
+      
       await Loan.findByIdAndDelete(updatedLoan._id);
 
       return res.status(200).json({
@@ -143,7 +154,7 @@ const UpdateEnd = async (req,res) => {
     return res.status(200).json({message:"loan aggiornata!"})
   } 
     catch (e) {
-      return res.status(500).json({message:"server error"})
+      return res.status(500).json({message: e.message})
     }
 
 
